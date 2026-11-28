@@ -1,6 +1,6 @@
 {
   "season": 2026,
-  "fetchedAt": "2026-11-23T18:25:06Z",
+  "fetchedAt": "2026-11-28T22:39:01Z",
   "rounds": [
     {
       "round": 1,
@@ -5019,6 +5019,258 @@
             }
           ],
           "extractedAt": "2026-11-09T15:04:29Z"
+        }
+      }
+    },
+    {
+      "round": 21,
+      "raceName": "Las Vegas Grand Prix",
+      "sessions": {
+        "qualifying": {
+          "videoId": "3QgJip5ljEk",
+          "quotes": [
+            {
+              "driver": "George Russell",
+              "team": "Mercedes",
+              "quote": "I had no feeling with the car today in single lap. I couldn't get the tires in the right window and it was just really I had zero confidence and I wasn't driving well, a lot of mistakes. That last lap I took a big risk, decided to back off and it's never ideal when you start the lap so close to the car in front, but overall it worked out and I'm happy with it.",
+              "context": "Struggling with car feel in qualifying"
+            },
+            {
+              "driver": "Lando Norris",
+              "team": "McLaren",
+              "quote": "It was tough to get the right slipstream. I think everyone was trying to get the best one but I do think we executed very well as a team with all the calls, the run plan and where we were on track, so I can't really say anything negative. We definitely maximized that performance.",
+              "context": "Praising team execution on slipstream"
+            },
+            {
+              "driver": "Oscar Piastri",
+              "team": "McLaren",
+              "quote": "It was a very strong session on the whole but of course it came down to the slipstream and I don't think any of us anticipated how powerful it would be. It was insane, I still can't wrap my head around it. Kimi said he gained like over 1 second to himself from the lap before just in the straights, but it's high risk.",
+              "context": "Surprised by slipstream effect in qualifying"
+            },
+            {
+              "driver": "Andrea Kimi Antonelli",
+              "team": "Mercedes",
+              "quote": "I felt pretty good honestly. I'm very happy with my lap. I really couldn't get much more out of it. We just struggled a lot here in the straights, an insane amount, so there's not much more we can do, but I think we made the most of it with the slipstreams.",
+              "context": "Happy with lap despite straight-line deficit"
+            },
+            {
+              "driver": "Charles Leclerc",
+              "team": "Ferrari",
+              "quote": "Tomorrow with the penalty that's ahead for Kimi we start fourth, so it's a great starting position. I was just not playing the toe games and in the end you look at the data it's a bit sad how much I'm losing down the straight, but that's part of this track. From fourth, anything is possible tomorrow.",
+              "context": "Positive about race starting position"
+            },
+            {
+              "driver": "Carlos Sainz",
+              "team": "Williams",
+              "quote": "The tow was very important here, so it got a bit messy towards the end with everyone trying to find the tow. Tires were not easy, but the team did a good job and we did the basics well and are in a very good position for tomorrow.",
+              "context": "Satisfied with team execution in qualifying"
+            },
+            {
+              "driver": "Lewis Hamilton",
+              "team": "Ferrari",
+              "quote": "I didn't do a great job in practice this morning. I think qualifying was better. Q3 was still messy for sure, but ultimately I'm reasonably happy. Trying to get the right slipstream is so important and it seems so sensitive \u2014 I was just a little bit further back on my second lap and I lost so much time down the straight.",
+              "context": "Reflecting on qualifying improvement and slipstream sensitivity"
+            },
+            {
+              "driver": "Alexander Albon",
+              "team": "Williams",
+              "quote": "It's been good all day, honestly, very positive. We didn't expect to be that strong here. But here you sort of need everything to go right \u2014 the right slipstream, right straight line speed \u2014 and today we just didn't really have any straight line speed, so it's frustrating because the car was very hooked up.",
+              "context": "Frustrated by lack of straight-line speed"
+            },
+            {
+              "driver": "Fernando Alonso",
+              "team": "Aston Martin",
+              "quote": "Overall it went well. The last two runs were compromising Q3, so looking at that it's still very positive to be where we are, and we'll review as a team how to do better.",
+              "context": "Generally positive about qualifying result"
+            },
+            {
+              "driver": "Pierre Gasly",
+              "team": "Alpine",
+              "quote": "It was a hard session in general, and then Q3 with all that mess in the preparation lap the tires were no good \u2014 just a lot of sliding, zero grip. Q3 was far from maximized, so a bit of a pity because we should have been further up the grid.",
+              "context": "Disappointed with messy Q3 performance"
+            },
+            {
+              "driver": "Franco Colapinto",
+              "team": "Alpine",
+              "quote": "Just a very poor qualifying. We are losing 1 second in the straights, which makes it difficult enough already. Then I made a mistake when I had to put the lap in in Q2, following multiple mistakes we've done as a team, and we need to look at that because it builds a lot of frustration.",
+              "context": "Frustrated by poor qualifying and team mistakes"
+            },
+            {
+              "driver": "Isack Hadjar",
+              "team": "Red Bull",
+              "quote": "Low grip, felt like the tires weren't working. We had some damage on the floor that appeared out of nowhere, which was losing three or four tenths, and then we had a deployment issue on the last lap which lost us six tenths. Just a combination of everything not being great.",
+              "context": "Explaining technical issues in qualifying"
+            },
+            {
+              "driver": "Nico H\u00fclkenberg",
+              "team": "Audi",
+              "quote": "It was a peculiar quali with tire temperature warm-up being a topic, but also running so close behind other cars needing a tow on the straight because that's just a lot of free lap time. It was a strange one and not quite quick enough at the end of the day.",
+              "context": "Describing unusual qualifying conditions"
+            },
+            {
+              "driver": "Gabriel Bortoleto",
+              "team": "Audi",
+              "quote": "Out of the last 10 weekends in the car, probably the most competitive one, feeling good in Q1, being in the top 10. In Q2 we probably didn't fully optimize the whole lap and could have been maybe a couple of tenths quicker, but I'm happy with feeling a bit more competitive with the car this weekend.",
+              "context": "Most competitive weekend so far this season"
+            },
+            {
+              "driver": "Liam Lawson",
+              "team": "Racing Bulls",
+              "quote": "We had to do a gearbox change, we had an issue, and I have been very slow on the straight lines during the whole session. It's already a bit of a miracle we went through Q1 with everything that happened. It's another weekend where we lose with issues, and that has been a little bit the story of my second half of the season.",
+              "context": "Frustrated by recurring reliability issues"
+            },
+            {
+              "driver": "Lance Stroll",
+              "team": "Aston Martin",
+              "quote": "Struggled a little bit today. Happy with my lap in Q1 but never really got the same feeling in Q2 and then that was about it.",
+              "context": "Disappointed not to progress further"
+            },
+            {
+              "driver": "Max Verstappen",
+              "team": "Red Bull",
+              "quote": "On the first lap there was an issue in the first corner where I just stabbed the brakes and spun straight away, so there will be something to check later on. After that you don't have the lap before you go, so it was all right but probably could have been a bit better with more mileage in the beginning.",
+              "context": "Explaining spin in first qualifying run"
+            },
+            {
+              "driver": "Arvid Lindblad",
+              "team": "Racing Bulls",
+              "quote": "Conditions were tricky out there. We were trying our best but unfortunately it didn't happen and I think we were just a little bit too far from the Haas. We really needed a second to make it, so we gave our best and unfortunately that wasn't enough.",
+              "context": "Disappointed to miss Q2 cutoff"
+            },
+            {
+              "driver": "Oliver Bearman",
+              "team": "Haas",
+              "quote": "Temperature was not too bad and grip was good. On the corners the car felt very good, very competitive, but we have huge losses on the straights \u2014 2.5 to 3 seconds on the straights with the lack of power. That's not the best track for us.",
+              "context": "Competitive in corners but lacking straight-line speed"
+            },
+            {
+              "driver": "Rafael Camara",
+              "team": "Haas",
+              "quote": "I was close out there, not too bad for us, but sadly on my last lap I didn't have any slipstream \u2014 I was the first car out there. Tomorrow there are quite a few people with power unit penalties so I think our starting place is going to be quite a bit better.",
+              "context": "Unlucky without slipstream on final lap"
+            },
+            {
+              "driver": "Sergio P\u00e9rez",
+              "team": "Cadillac",
+              "quote": "I have a penalty and have to start last regardless of where we qualify, so I was trying my best to help Rafa. Unfortunately we weren't fast enough to be in Q2. The plan was that I could help Rafa in Q2, but as a team we were not very quick this weekend, so he missed out just a little bit.",
+              "context": "Explaining strategy to help teammate qualify"
+            }
+          ],
+          "extractedAt": "2026-11-28T22:38:27Z"
+        },
+        "race": {
+          "videoId": "GwwlbV_hG7c",
+          "quotes": [
+            {
+              "driver": "Max Verstappen",
+              "team": "Red Bull",
+              "quote": "I think the key for me today was always trying to stay in the lead one way or another. And yeah, that worked out well. Crazy racing and happy to win.",
+              "context": "Winning the Las Vegas Grand Prix"
+            },
+            {
+              "driver": "Lando Norris",
+              "team": "McLaren",
+              "quote": "I wasn't as attacking as I should have been in the first part of the race. We also had some problems with our power unit and straight line speed. I was down to 13th or 14th at one point and then we finished P2, so it was a long race. Every single lap something was going on and you had to either think about the car ahead or think about the car behind.",
+              "context": "Reflecting on difficult race to P2"
+            },
+            {
+              "driver": "Oscar Piastri",
+              "team": "McLaren",
+              "quote": "It was a lot of fun, pretty entertaining, that's for sure. Made really good progress in the first few laps and then a bit unfortunate with the timing of the safety car. I think also for the team, this was exactly the kind of result we needed for the constructors championship.",
+              "context": "Positive race result for constructors"
+            },
+            {
+              "driver": "Charles Leclerc",
+              "team": "Ferrari",
+              "quote": "I'm very happy for the team. It was an incredible race. We managed to fight our way all the way up to P3 at some point, but then we started to have overheating issues and we had to turn the power down for maybe 40 to 45 laps. As soon as we were putting the power down, I was losing a position straight away.",
+              "context": "Overheating issues cost potential podium"
+            },
+            {
+              "driver": "Pierre Gasly",
+              "team": "Alpine",
+              "quote": "A good race. Very happy for the team, for everyone back in Enstone. Top six for both cars is very positive and it was nice to be there overtaking the Ferraris, McLarens, and Mercedes. It was a different weekend to the previous ones and yeah, very happy with the result.",
+              "context": "Strong Alpine result with both cars in top six"
+            },
+            {
+              "driver": "Lewis Hamilton",
+              "team": "Ferrari",
+              "quote": "Just a really really difficult day today. I felt great in the car and I had good pace. I really thought we were moving forward and then I avoided a collision with Lando and got a 10 second penalty for it, which was really really harsh. I really think today we could have had a podium.",
+              "context": "Frustration over penalty and lost podium"
+            },
+            {
+              "driver": "Franco Colapinto",
+              "team": "Alpine",
+              "quote": "Amazing honestly. Starting almost second to last to get P8 on a year where we have been struggling so much. I did an amazing start, incredible lap one, and then a great race \u2014 being strategic with deployment and my overtaking and slipstreaming I managed to score four points for the team.",
+              "context": "Impressive recovery drive to P8"
+            },
+            {
+              "driver": "George Russell",
+              "team": "Mercedes",
+              "quote": "I knew I needed to be in second place going into the last lap if I wanted to win. I could have been conservative and probably come home in P3, but I don't regret what happened. Of course I'm not happy, but that's not the way I wished to end.",
+              "context": "Explaining aggressive last lap decision"
+            },
+            {
+              "driver": "Carlos Sainz",
+              "team": "Williams",
+              "quote": "It felt like there was plenty of space on the inside of turn seven. Unfortunately I don't think Lewis with the angle of his car saw me in the mirrors and the gap that was once there at the apex was not so much there. I'll accept the blame for whatever comes with this incident.",
+              "context": "Explaining collision with Hamilton"
+            },
+            {
+              "driver": "Andrea Kimi Antonelli",
+              "team": "Mercedes",
+              "quote": "After a couple of laps after the safety car it was quite a good few laps of fighting, that was fun. After my lock up I was by myself and if you lose the tow here you just lose so much lap time on the straight.",
+              "context": "Mixed race with fun battles but isolation"
+            },
+            {
+              "driver": "Liam Lawson",
+              "team": "Racing Bulls",
+              "quote": "Fun race in the sense of many many overtakes, many things happening. At some point in the race I was P8 so I really thought I could keep up on the points, but it was just very difficult to keep up with the other guys around. I gave my best and did everything I could.",
+              "context": "Disappointed despite strong mid-race position"
+            },
+            {
+              "driver": "Arvid Lindblad",
+              "team": "Racing Bulls",
+              "quote": "I'm waiting for the team to tell me what happened because I'm clueless. I literally didn't touch anything and the car just broke. I know there was a massive bump on the track as soon as I was braking, maybe that's what caused the issue.",
+              "context": "Car failure leaving him confused"
+            },
+            {
+              "driver": "Nico H\u00fclkenberg",
+              "team": "Audi",
+              "quote": "We have had a great car all year and I think when we put everything together there's no reason why we shouldn't be in front of Alpine. We should have been today, but unfortunately the issues that we've had have cost us.",
+              "context": "Frustration at issues costing Alpine battle"
+            },
+            {
+              "driver": "Gabriel Bortoleto",
+              "team": "Audi",
+              "quote": "We had some overtakes and it's always nice to be battling. But yeah, in the end it was a bit more boring being alone the whole race, and then at the end got overtaken by Isack and Lawson. I think it was a positive race overall and I was always improving myself inside the car.",
+              "context": "Mixed feelings after being overtaken late"
+            },
+            {
+              "driver": "Alexander Albon",
+              "team": "Williams",
+              "quote": "Yeah, just some battling with Valtteri and Fernando. We need a lot more horsepower \u2014 that's the same stuff we knew coming into it.",
+              "context": "Limited takeaways, need more power"
+            },
+            {
+              "driver": "Fernando Alonso",
+              "team": "Aston Martin",
+              "quote": "Yeah, lots of action, which is nice. Today the strategy was good, pit stops were good and we finished the race. We know that we are lacking pace, but we know that next year can be very different.",
+              "context": "Positive execution despite pace deficit"
+            },
+            {
+              "driver": "Lance Stroll",
+              "team": "Aston Martin",
+              "quote": "Some difficulties this weekend and I think my engine was down on power during the race. We had a problem on the power unit every lap of the race. I think we need to change the engine for the next race \u2014 I think it's broken.",
+              "context": "Power unit problems throughout the race"
+            },
+            {
+              "driver": "Isack Hadjar",
+              "team": "Red Bull",
+              "quote": "I just spoke to Camara and he said that he didn't see me. You exit turn 12 one second behind which is a massive distance and then you are halfway down the straight alongside, and unfortunately he did the corner as if I wasn't there and when I tried to avoid it it was just too late.",
+              "context": "Explaining collision with Camara on straight"
+            }
+          ],
+          "extractedAt": "2026-11-28T22:38:58Z"
         }
       }
     }
