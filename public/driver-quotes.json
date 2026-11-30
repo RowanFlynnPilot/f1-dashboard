@@ -1,6 +1,6 @@
 {
   "season": 2026,
-  "fetchedAt": "2026-11-30T12:23:51Z",
+  "fetchedAt": "2026-11-30T15:03:40Z",
   "rounds": [
     {
       "round": 1,
@@ -5271,6 +5271,222 @@
             }
           ],
           "extractedAt": "2026-11-28T22:38:58Z"
+        }
+      }
+    },
+    {
+      "round": 22,
+      "raceName": "Qatar Grand Prix",
+      "sessions": {
+        "qualifying": {
+          "videoId": "lobUp4hj2ts",
+          "quotes": [
+            {
+              "driver": "George Russell",
+              "team": "Mercedes",
+              "quote": "Every lap we were quickest. I just had a really great feeling with the car. The last four races have been competitive \u2014 fourth race in a row we started on the front row. But I've yet to convert any of those results into anything decent, so I'm certainly looking forward to tomorrow.",
+              "context": "Pole position and front row streak"
+            },
+            {
+              "driver": "Andrea Kimi Antonelli",
+              "team": "Mercedes",
+              "quote": "I just wanted to go last to give myself a better shot but it didn't happen. In qualifying I've been struggling a bit in sector two overall, so that's where I lost all the time and I definitely need to review and understand where I could have done better there.",
+              "context": "Struggling in sector two during qualifying"
+            },
+            {
+              "driver": "Oscar Piastri",
+              "team": "McLaren",
+              "quote": "Certainly the best position we could get out of it today. I think the fact we were P3 and P4 as a team is also all we can ask for from that side. So a good day for us.",
+              "context": "Satisfied with McLaren's P3 and P4"
+            },
+            {
+              "driver": "Lando Norris",
+              "team": "McLaren",
+              "quote": "Third and fourth is the best we could do. For myself, turn one didn't quite go to plan but the rest of the lap was good. It's obviously a track I enjoy, so yeah, pretty happy.",
+              "context": "Happy with qualifying result at Qatar"
+            },
+            {
+              "driver": "Isack Hadjar",
+              "team": "Red Bull",
+              "quote": "I over-delivered early in the session and then once I found the limit I found it quite early and it was hard to make progress from there. There was a chance today to beat the McLarens but they did the better job. I believe we could have done better, but it's a bit of a shame considering the pace early on.",
+              "context": "Reflecting on Red Bull's qualifying pace"
+            },
+            {
+              "driver": "Lewis Hamilton",
+              "team": "Ferrari",
+              "quote": "Everything that we have tried just didn't work. We did give it a good go and really made some changes, but one way or another you just end up with the same problem. It's just a bit of a tough weekend.",
+              "context": "Frustrated with Ferrari's difficult weekend"
+            },
+            {
+              "driver": "Fernando Alonso",
+              "team": "Aston Martin",
+              "quote": "We are very very far from the guys in front. There's something not working with this type of track \u2014 it's a very specific tarmac being very smooth and there are quite a few things that tell us the problem might come from that. There's no quick fix to it, but there's surely something we can learn from.",
+              "context": "Analyzing Aston Martin's pace deficit"
+            },
+            {
+              "driver": "Yuki Tsunoda",
+              "team": "Racing Bulls",
+              "quote": "It's been good. It's helped a lot to just come to a track where I know where it goes \u2014 it was the last time I've been to a track I know the layout and it made quite a big difference to build in a good way this weekend. I think we're in a good place in both short and long runs, so should be fun.",
+              "context": "Positive about race prospects at Qatar"
+            },
+            {
+              "driver": "Charles Leclerc",
+              "team": "Ferrari",
+              "quote": "The car doesn't want to go any faster really. I think I ended up in a worse place setup-wise than Charles. For some reason at this track the car doesn't like the circuit as much, but Mercedes is so fast through the corners and there's something different with the surface of the track compared to other tracks.",
+              "context": "Ferrari struggling with track surface"
+            },
+            {
+              "driver": "Oliver Bearman",
+              "team": "Haas",
+              "quote": "It's been tough with plenty of issues this weekend to overcome and we pretty much did. In Q3 we had a strong lap coming but I just made a mistake, so it was very very close. Overall it's a strong session for us.",
+              "context": "Overcoming weekend issues in qualifying"
+            },
+            {
+              "driver": "Esteban Ocon",
+              "team": "Haas",
+              "quote": "I was celebrating like it was a pole lap but it was just P11. It was such a good lap and we definitely outperformed where we have been qualifying recently. I was in a very tight battle with Audi and I put together a lap that was so good that I was yeah, a bit hyped up.",
+              "context": "Excited about strong qualifying lap"
+            },
+            {
+              "driver": "Sergio P\u00e9rez",
+              "team": "Cadillac",
+              "quote": "I'm quite happy we're only P12 \u2014 it's been a very difficult weekend. We knew coming here it would be tough with long corners and medium-high speed sections, and coming from Vegas which is only low speed corners we knew it was going to be a different challenge. Whatever we do it just doesn't seem to click.",
+              "context": "Difficult weekend at high-speed Qatar circuit"
+            },
+            {
+              "driver": "Pierre Gasly",
+              "team": "Alpine",
+              "quote": "That would probably have been my best lap because my last lap wasn't the best feeling with the car. I lost probably two tenths in a corner being impeded but it wouldn't have been enough to put me through anyway. In FP3 I felt amazing with the car but in quali I just didn't connect.",
+              "context": "Impeded lap and qualifying struggles"
+            },
+            {
+              "driver": "Franco Colapinto",
+              "team": "Alpine",
+              "quote": "It's very difficult. We generally just lacked pace this weekend in every condition since FP1 lap one. Coming from Vegas where the car was flying, here we are struggling a lot. It's a very high-speed track, you need a lot of downforce and we lack a bit of that, which is quite painful here.",
+              "context": "Alpine lacking downforce at Qatar"
+            },
+            {
+              "driver": "Nico H\u00fclkenberg",
+              "team": "Audi",
+              "quote": "What happened with Gabi obviously wasn't ideal. I think just got the information a bit late. Overall the quali went quite positive \u2014 good two runs in Q1 and then in Q2 the second run could have been a bit better. Tomorrow there's no qualifying anymore so just try to prepare for the race.",
+              "context": "Reflecting on Bortoleto incident and qualifying"
+            },
+            {
+              "driver": "Gabriel Bortoleto",
+              "team": "Audi",
+              "quote": "A bit of a difficult weekend. Not the best feeling in harmony with the car somehow, and to be honest a little bit expected already from yesterday that it would be tough for us here and a bit of a stretch to be in the top 10. And obviously yeah, that is what actually happened.",
+              "context": "Tough weekend lacking harmony with car"
+            },
+            {
+              "driver": "Carlos Sainz",
+              "team": "Williams",
+              "quote": "We knew this type of corner and this type of track is probably the worst combination for the FW48. In quali we were both struggling a bit more to switch on the tire and we had a weird kind of balance that we didn't expect. But at the end I did a couple of decent laps given how tricky the car was.",
+              "context": "Williams struggling with tire and balance"
+            },
+            {
+              "driver": "Alexander Albon",
+              "team": "Williams",
+              "quote": "Sketchy, not too fun to drive, but yeah, that's about it.",
+              "context": "Brief reaction to difficult qualifying"
+            },
+            {
+              "driver": "Lance Stroll",
+              "team": "Aston Martin",
+              "quote": "All three laps were good and I think I maximized everything I had today. But when you see the results there is not enough and we seem divided by teams. The team is dictating the car performance and positions are more or less locked before the session starts.",
+              "context": "Maximized performance but car limits results"
+            },
+            {
+              "driver": "Liam Lawson",
+              "team": "Red Bull",
+              "quote": "Struggling a lot with balance out there, missing a huge amount of power. Just the same stuff we knew coming into the weekend.",
+              "context": "Balance and power issues in qualifying"
+            },
+            {
+              "driver": "Arvid Lindblad",
+              "team": "Racing Bulls",
+              "quote": "Not an easy weekend for us with a bit too many high-speed corners, but actually we ended up a bit closer than what we simulated. I felt like I could get the most out of the car, so that's good, but we are at the back and we'll go to tomorrow fighting.",
+              "context": "Closer than expected despite difficult weekend"
+            },
+            {
+              "driver": "Valtteri Bottas",
+              "team": "Cadillac",
+              "quote": "It was a very tricky session. Every session we've had issues and we were always on the back foot trying to find stuff, which made it really hard for the entire weekend. We ended up in a configuration that was not ideal and the balance was difficult in qualifying. I hope that tomorrow I can just preserve that front left tire.",
+              "context": "Difficult weekend with ongoing setup issues"
+            }
+          ],
+          "extractedAt": "2026-11-30T15:03:02Z"
+        },
+        "race": {
+          "videoId": "DKdixNrWU4Q",
+          "quotes": [
+            {
+              "driver": "George Russell",
+              "team": "Mercedes",
+              "quote": "It just sort of sums up the season to be honest. It's gotten to the point where I'm waiting for something to happen now. Very surprised we managed to hold on to the podium. I was very disappointed when I came round and I saw all this debris on the track. There's been occasions this year where there's a crisp on the floor and the session gets red flagged or a safety car comes out. And this occasion there's polystyrene everywhere, there was some carbon fiber. Just completely ruined my race, but you got to smile at the disbelief. I just can't wait to get this season done with.",
+              "context": "Frustrated with race-ending debris incident"
+            },
+            {
+              "driver": "Oscar Piastri",
+              "team": "McLaren",
+              "quote": "That was definitely the most we could have done. The Mercedes were in a different league. Even George with damage was still quicker than us. Very happy with the start. A shame for Lando to have the start he did, I don't know what happened to him, but for my own race I think that was good.",
+              "context": "Satisfied with personal race performance"
+            },
+            {
+              "driver": "Lando Norris",
+              "team": "McLaren",
+              "quote": "On lap one I had Esteban in front of me go off and all the stones hit my car and it basically delaminated half of the front wing plus I had some holes in the side pod. So on an aero efficient track that's not what you want. The first two stints were very difficult. I only compared to P1 and P1 was miles ahead. The whole weekend we have just not been quick enough.",
+              "context": "Explaining front wing damage from lap one"
+            },
+            {
+              "driver": "Carlos Sainz",
+              "team": "Williams",
+              "quote": "Put together one of my best weekends I must say. Yesterday qualifying, today the race, I was putting the car on the limit every lap and to finish that close to the Audis on a track like this means that we over performed. But we had an opportunity for points today and we threw it away so we need to do better.",
+              "context": "Reflecting on strong personal performance despite missed points"
+            },
+            {
+              "driver": "Alexander Albon",
+              "team": "Williams",
+              "quote": "It was an okay race. I didn't have the best start, unfortunately lost out at the start, but I think had a relatively good lap one and recovered some ground. Then I was stuck behind the Alpines in the beginning and lost a bit of ground to the train in front. Running in dirty air a lot of the race which is very difficult here to follow in those high speed corners and it cost more tires so it was difficult to make any impact from there.",
+              "context": "Discussing race difficulties in dirty air"
+            },
+            {
+              "driver": "Lance Stroll",
+              "team": "Aston Martin",
+              "quote": "It was a tricky race, but at the end of the day we got second in the constructors, which was all we wanted today. I'm relatively happy with the season results, but it's been a very tricky end of the season, particularly the last two races. We've lacked quite a lot of pace this weekend, but the last stint was quite a bit better than what I expected.",
+              "context": "Pleased with constructors result despite pace struggles"
+            },
+            {
+              "driver": "Arvid Lindblad",
+              "team": "Racing Bulls",
+              "quote": "I need to review it honestly because I haven't seen it properly, but I had a good start, had a good turn one, and I thought I was ahead. I was just looking at the Ferraris on my left and I went into turn two, and it wasn't until halfway through the corner I saw the other car next to me. Obviously not my intention, but I need to review it. Apologies to end the race like that.",
+              "context": "Explaining turn two incident on lap one"
+            },
+            {
+              "driver": "Valtteri Bottas",
+              "team": "Cadillac",
+              "quote": "I'm very pleased. It was a great job by the team, I think they did a very good strategy. P10 was everything we could do today really. Beating one of the Racing Bulls was already good, and beating the second one would have been massively outperforming because we knew they were two or three tenths ahead of us the whole weekend. One more point for the team, we're getting closer to Haas and hopefully in Abu Dhabi we can do something.",
+              "context": "Happy with points finish and team strategy"
+            },
+            {
+              "driver": "Franco Colapinto",
+              "team": "Alpine",
+              "quote": "I think we finished about 30 seconds from the points so honestly it was far worse than we thought. One more to go and we'll try to understand what we can, but on my side today I'm not too sure. Hopefully we can find some answers because we're extremely slow.",
+              "context": "Disappointed with pace deficit to points"
+            },
+            {
+              "driver": "Gabriel Bortoleto",
+              "team": "Audi",
+              "quote": "Yeah, I think obviously it's a track that is not easy to overtake and getting that penalty was not helping. We were a bit stuck behind Carlos especially in the first stints and then on the hard it was quite decent. We were able to get some laps alone and the pace at the end was looking better. It was a very tough one physically, was a long one.",
+              "context": "Reviewing race strategy and physical demands"
+            },
+            {
+              "driver": "Fernando Alonso",
+              "team": "Aston Martin",
+              "quote": "We had some problems at the pit stop, lost a lot of time, and then had some back issues all weekend so we were really out of the race. I was struggling to just drive the car properly. I didn't feel fit to drive the car, went off a few times just dealing with a lot of pain, and then we were out of the race too so I didn't feel there was much need to push through and damage things more.",
+              "context": "Explaining back pain and pit stop problems"
+            }
+          ],
+          "extractedAt": "2026-11-30T15:03:38Z"
         }
       }
     }
