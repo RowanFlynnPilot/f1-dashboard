@@ -1,6 +1,6 @@
 {
   "season": 2026,
-  "fetchedAt": "2026-12-07T12:10:15Z",
+  "fetchedAt": "2026-12-07T15:03:25Z",
   "rounds": [
     {
       "round": 1,
@@ -5487,6 +5487,204 @@
             }
           ],
           "extractedAt": "2026-11-30T15:03:38Z"
+        }
+      }
+    },
+    {
+      "round": 23,
+      "raceName": "Abu Dhabi Grand Prix",
+      "sessions": {
+        "qualifying": {
+          "videoId": "7blP3njKjfM",
+          "quotes": [
+            {
+              "driver": "Andrea Kimi Antonelli",
+              "team": "Mercedes",
+              "quote": "I'm happy with it. I think it was a good way to end qualifying and especially after all the experiments that we've been doing this weekend that we're still doing because it's very important for the team, especially a lot of useful data ahead of next year. So yeah, I'm happy with it and looking forward to tomorrow.",
+              "context": "Happy with P2 after weekend experiments"
+            },
+            {
+              "driver": "George Russell",
+              "team": "Mercedes",
+              "quote": "It was a real surprise to see how our pace took a positive step forward. Of course, it was so close, I was just over a tenth ahead of Leclerc who was P8. So it kind of shows how close we all were. But nevertheless, it was a strong qualifying.",
+              "context": "Reflecting on strong qualifying result"
+            },
+            {
+              "driver": "Liam Lawson",
+              "team": "Red Bull",
+              "quote": "It's been last weekend, this weekend just not having the balance that I would like in the car and that's just limiting me a bit. The last two weekends for me have just not been it so far, but it's still a long race ahead where of course the target is for the team to be ahead of McLaren.",
+              "context": "Struggling with car balance recently"
+            },
+            {
+              "driver": "Oscar Piastri",
+              "team": "McLaren",
+              "quote": "I think we were hoping for a bit more. It's very very tight. I think we tried quite different gaps for towing between the two laps, so I'm not sure if we quite got that right. But I think ultimately with my own performance I'm pretty happy. Felt like I did good laps when I needed to and couldn't have done too much more.",
+              "context": "Reviewing qualifying pace and tow strategy"
+            },
+            {
+              "driver": "Lewis Hamilton",
+              "team": "Ferrari",
+              "quote": "I went to see him afterwards, but just the step, the growth that he's had from last year into this year, the difficult challenges he had last year then stepping into a big seat and up against Max and doing what he's done today, I think is just down to all the hard work he's doing and I couldn't be prouder of him. On our side we did a really good job on setup, the car felt great, I got absolutely everything out of it, every lap was on point, no mistakes and just kept getting better. It was probably my most solid qualifying session of the year.",
+              "context": "Praising teammate and reviewing own session"
+            },
+            {
+              "driver": "Lando Norris",
+              "team": "McLaren",
+              "quote": "I think we did a good job as a team to be honest. We just maximized things, just not quick enough. Our goal is just to achieve maximum points. But yeah, we're not quick enough and the cars we need to beat are the fastest, so it will be a challenge for sure.",
+              "context": "Assessing team performance and race outlook"
+            },
+            {
+              "driver": "Arvid Lindblad",
+              "team": "Racing Bulls",
+              "quote": "It's been a very good quali. Very grateful to the engineers, very grateful to the mechanics. It's not been an easy week, we've had a few issues, but the mechanics have worked really hard to give me the opportunity to do as many laps as we could. I would say I am going to pat myself on the back tonight. I think I did a really good qualifying, almost all my laps were very very strong.",
+              "context": "Praising team effort and own performance"
+            },
+            {
+              "driver": "Alexander Albon",
+              "team": "Williams",
+              "quote": "Today we managed to make a big step from FP3 but I think compared to yesterday for us as a team to have both guys in Q3 is very strong. It's just been a little bit harder these last couple of races to extract everything out of the car and we've been a bit slow on the straights since Vegas really.",
+              "context": "Reflecting on team's Q3 achievement"
+            },
+            {
+              "driver": "Nico H\u00fclkenberg",
+              "team": "Audi",
+              "quote": "I think it was not that close. We would have liked to have it closer than that, it was best part of two tenths. Like often this season in Q2 we kind of plateau out, we're struggling to find more lap time and others do. Starting in P12, we need to come up with some good plans and just be sharp during the race with strategy.",
+              "context": "Frustrated at missing Q3 again"
+            },
+            {
+              "driver": "Gabriel Bortoleto",
+              "team": "Audi",
+              "quote": "I just know I had to stop the car because we had an issue. The lap was incredible, up to that moment I was coming 5 tenths quicker. Looking at the lap times it's definitely a Q3 lap with no doubt, so it's a bit of a shame because when you put things together, work the whole weekend, set up the car perfectly and then have that type of issue, it's very frustrating.",
+              "context": "Hydraulic issue ended promising qualifying lap"
+            },
+            {
+              "driver": "Carlos Sainz",
+              "team": "Williams",
+              "quote": "A good way honestly to finish a good season in terms of qualifying, some solid laps again and a very good lap there at the end on a used tire going faster than Q1. Honestly happy, proud of my performances this year on quali. I think I've done probably one of my strongest years in qualifying performance.",
+              "context": "Proud of qualifying performances this season"
+            },
+            {
+              "driver": "Charles Leclerc",
+              "team": "Ferrari",
+              "quote": "It's not been easy. I think it was the maximum we could do today. Unfortunately on my side we struggled with something which from Q1 I kind of understood that it was going to be a difficult qualifying. I don't think we could have done much better all things considered.",
+              "context": "Accepting difficult qualifying circumstances"
+            }
+          ],
+          "extractedAt": "2026-12-07T15:02:49Z"
+        },
+        "race": {
+          "videoId": "LRkncdPXkcw",
+          "quotes": [
+            {
+              "driver": "Liam Lawson",
+              "team": "Red Bull",
+              "quote": "I promised my family and especially my aunt and my cousins that I was going to win the race this weekend for them, and that it then also works out like that is just very, very special.",
+              "context": "Winning race for grieving family"
+            },
+            {
+              "driver": "Liam Lawson",
+              "team": "Red Bull",
+              "quote": "Even in tough situations, tough races, tough middle stints, we just keep it together. We keep communicating, we keep motivating each other on the radio. That we end up winning our first race together, and the last one, is perfect.",
+              "context": "Relationship with race engineer GP"
+            },
+            {
+              "driver": "Oscar Piastri",
+              "team": "McLaren",
+              "quote": "I would have loved to have hung on to the win, but I think the medium in the end just wasn't quite strong enough for those last few laps. To have three podiums, almost a win, to round out the year \u2014 compared to where I've been at points this season, I'm very happy with that.",
+              "context": "Reflecting on race result and season"
+            },
+            {
+              "driver": "Andrea Kimi Antonelli",
+              "team": "Mercedes",
+              "quote": "It's been an incredible season. Massive thanks to the team, the family, my friends, and all the boys and girls back in Brackley and Bridgeport, because what they've done this season to help me achieve this dream has been incredible and I will always be grateful towards them.",
+              "context": "Emotional end of season thanks"
+            },
+            {
+              "driver": "Lando Norris",
+              "team": "McLaren",
+              "quote": "I think the strategy was great from us. Obviously we didn't have the pace of the Red Bull, but we beat them today on strategy and in the championship. Oscar did a very good job, especially on the medium. We worked together well this weekend and that certainly allowed us to beat Red Bull today.",
+              "context": "Strategy and teamwork beating Red Bull"
+            },
+            {
+              "driver": "Lando Norris",
+              "team": "McLaren",
+              "quote": "The racing with George was close, and I needed it \u2014 I didn't know how much it was important, you know, one point. So I guess it was important. It was a good battle, tough on the line but fair, and honestly no complaints, that's racing.",
+              "context": "Battle with Russell for championship point"
+            },
+            {
+              "driver": "George Russell",
+              "team": "Mercedes",
+              "quote": "It was a race of fine margins, you know, the top six drivers were all exceptionally close. We showed some good pace \u2014 we were very strong on the mediums, not as strong on the softs, and sort of vice versa for Verstappen. Looking forward to the break now.",
+              "context": "Close race and tyre performance summary"
+            },
+            {
+              "driver": "Lewis Hamilton",
+              "team": "Ferrari",
+              "quote": "Yesterday losing six tenths on the straight to Hadjar and only being a few tenths away from pole \u2014 clearly we've got a good car, just in the race we struggled to hold on through the straight line. If the guys make the changes we know we need next year, I see no reason why we can't be battling these guys next year.",
+              "context": "Straight line deficit and future optimism"
+            },
+            {
+              "driver": "Charles Leclerc",
+              "team": "Ferrari",
+              "quote": "We did everything we could to try and catch the guys in front, which eventually we could, and the tow effect was quite strong. There was some damage on the front wing which made it quite difficult for me, particularly in the first stint where we couldn't add that downforce, but it's the way it is.",
+              "context": "Race strategy and front wing damage"
+            },
+            {
+              "driver": "Fernando Alonso",
+              "team": "Aston Martin",
+              "quote": "I'm very pleased. It's nice for my 200th race to close it with two points. Special weekend also having Alan and Jean here next to me, celebrating Alan's career with that helmet. I'm glad for the entire team to finish the season with these two points.",
+              "context": "200th race milestone and team celebration"
+            },
+            {
+              "driver": "Oliver Bearman",
+              "team": "Haas",
+              "quote": "I was definitely not expecting a point out there today. We definitely benefited from some mayhem, but we also had a fantastic race. I managed to get past Nico on lap one and he drove an excellent race putting me under crazy pressure from lap one until the end. The best possible way to sign off what's been a challenging but also fantastic year.",
+              "context": "Scoring a point in final race"
+            },
+            {
+              "driver": "Esteban Ocon",
+              "team": "Haas",
+              "quote": "Yeah, painful race. Everything was good until the pace suddenly massively dropped. I know how to drive, so it's just painful.",
+              "context": "Unexplained pace drop during race"
+            },
+            {
+              "driver": "Nico H\u00fclkenberg",
+              "team": "Audi",
+              "quote": "Executed a decent race. Struggled a lot with the graining all race but managed to keep some quick cars behind. Story of the season really \u2014 extracting everything out of it but only getting P14s and P5s. Hopefully next year we can bounce back from a difficult season.",
+              "context": "Season summary and graining struggles"
+            },
+            {
+              "driver": "Gabriel Bortoleto",
+              "team": "Audi",
+              "quote": "The race was going very well. I did a mega lap one, gained like five positions, that was very good. But unfortunately I had to stop the car \u2014 we had an issue. I'm obviously frustrated, but we had a very decent season, first season, having a bit too many issues at the end, but probably part of the journey.",
+              "context": "Strong start then retirement with issue"
+            },
+            {
+              "driver": "Arvid Lindblad",
+              "team": "Racing Bulls",
+              "quote": "Sadly we had to stop like halfway through the race with a suspected hydraulic leak. It's a shame to end a year like this, but on the other hand it kind of sums up the year \u2014 a year of disappointment but there are still many positives we can take and we just try to look ahead.",
+              "context": "Retirement with hydraulic leak"
+            },
+            {
+              "driver": "Franco Colapinto",
+              "team": "Alpine",
+              "quote": "I guess Pierre just misread the situation. I left him enough room. It's racing in the end, but there wasn't really much I could have done. We must put ourselves in a great spot to score points every weekend, so just a shame to have another missed opportunity.",
+              "context": "Spun out by Gasly on lap one"
+            },
+            {
+              "driver": "Lance Stroll",
+              "team": "Aston Martin",
+              "quote": "We have a lot of ideas of the areas we've got to work on, so hopefully a stronger 2027.",
+              "context": "Mindset heading into winter break"
+            },
+            {
+              "driver": "Carlos Sainz",
+              "team": "Williams",
+              "quote": "We had a good start and then a slow pit stop, and then unlucky with the VSC at the end \u2014 we stopped like a lap before it so lost a bunch of time. Fun start though.",
+              "context": "Pit stop and VSC timing misfortune"
+            }
+          ],
+          "extractedAt": "2026-12-07T15:03:23Z"
         }
       }
     }
