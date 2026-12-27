@@ -213,8 +213,8 @@ A three-layer material palette (bench, sheet, ink) with one record accent and a 
 - **Headline** (700, 34px, line-height 0.95, uppercase): the page title on the bench (26px on mobile), with a 13px 600 `0.18em`-tracked subtitle.
 - **Title** (700, 22px, line-height 1, uppercase, `0.02em`): every sheet section heading (`.sheet-h`), followed by a 12px Courier subline (`.sheet-sub`) in `ink-3`. Podium names 18px; billing names 16–28px; all same face.
 - **Body** (400–500, 14px, line-height 1.45): prose in quotes, notes under the chart, table cells; 12–13px inside dense tables and controls.
-- **Data** (400/700, 12px Courier, `tabular-nums`): every numeral, time, gap, points figure, provenance stamp, tick label (9–11px) and table value. Bold for the figure that matters, regular for its unit or context.
-- **Label** (600, 12px condensed, `0.08em`, uppercase): ledger keys, table heads, tab labels (14px, `0.06em`). Inline-styled labels in App.jsx use 9–11px with 1–1.5px tracking in `--w30`/`--w40`.
+- **Data** (400/700, 12px Courier, `tabular-nums`): every numeral, time, gap, points figure, provenance stamp, tick label (11px) and table value. Bold for the figure that matters, regular for its unit or context.
+- **Label** (600, 12px condensed, `0.08em`, uppercase): ledger keys, table heads, tab labels (14px, `0.06em`). Inline-styled labels in App.jsx use 11px with 1–1.5px tracking in `--w30`/`--w40`.
 
 ### Named Rules
 **The Courier Numeral Rule.** If it is a number, it is Courier Prime with tabular figures. No exceptions for large figures; the 26px points total is Courier too.
@@ -225,7 +225,7 @@ A three-layer material palette (bench, sheet, ink) with one record accent and a 
 
 A single centred column, max width 1280px, with 32px side gutters (14px under 768px). Vertical order on every tab: bench header (`padding 22px 32px 0`) → index tab bar (18px above the sheet) → one sheet (`26px 28px 30px` padding; `18px 16px 22px` on mobile) whose provenance band bleeds to the sheet edges with negative margins. Sections inside a sheet are separated by `.rule-h` (1px rule, `22px 0 18px`), not by spacing alone.
 
-The first viewport is a 62/38 grid (`minmax(0,62fr) minmax(0,38fr)`, 32px gap): lap chart with readout, stopwatch scrubber and ledger on the left, standings billing on the right. It collapses to one column at 1024px. Secondary grids are `.g2` (two columns, 32px gap), `.g3` (12px) and `.g4` (16px); all stack at 768px, `.g4` goes to two columns first then one at 480px. The podium is a three-column ruled strip that stacks with bottom rules on mobile.
+The first viewport is a 62/38 grid (`minmax(0,62fr) minmax(0,38fr)`, 32px gap): lap chart with readout, stopwatch scrubber and ledger on the left, standings billing on the right. It collapses to one column at 1024px. Secondary grids are `.g2` (two columns, 32px gap), `.g3` (12px) and `.g4` (16px); all stack at 768px, `.g4` goes to two columns first then one at 480px. The podium is a three-column ruled strip under the lap chart that stacks with bottom rules on mobile.
 
 Spacing rhythm is 4 / 8 / 12 / 16 / 22 / 28 / 32px. Row padding inside ruled lists is 5px (billing), 7–12px (rows), 14px (entries). Wide tables and grids scroll horizontally inside `.tbl-wrap`, `.compare-grid-wrap` and `.tire-bars` rather than reflowing. The LapChart SVG switches to a compact mode below 640px (fewer lap labels, smaller car numbers) and the scrubber's lap counter narrows at 480px.
 
@@ -283,7 +283,10 @@ An SVG timing sheet: laps as columns with Courier lap numbers, positions as rows
 ### Analytics panels
 Derived numbers (title odds, race pace, percentiles, mini-sectors) sit in the same panel as everything else (`--w02` fill, 1px `--w06` border, 20px padding) with a 15px bold title and a 12px `--w35` sub-line that says what is plotted and how to read it. Every one ends with a **How this is computed** disclosure (`details.how`): a `rule-faint` top rule, a condensed 11px uppercase summary with a Courier `+`/`−`, and up to 76ch of plain-language method that names what was filtered out and what the number can't tell you.
 - Team colour stays ink: percentile bars, box outlines, track segments and sparklines. Box plots take at most a 10% team tint; the finishing heatmap shades with an ink ramp (square-root scale) and marks the team with a dash at the row start.
-- Team-mates sharing a colour are told apart by a dashed second line (progression chart, mini-sector map).
+- Team-mates sharing a colour are told apart by a dashed second line (progression chart, odds chart, mini-sector map).
+- Charts are drawn at their real pixel width (`useWidth()`), never stretched to fit. Nothing on a sheet is set under 11px; the lap chart's own lettering scales with its column and stays near 10px on a phone.
+- An estimate is drawn with its range: a dot on a thin line, on a full 0–100% scale with the average marked, so that small differences look small.
+- Team marks are transparent PNGs in their own colours, or in ink where the mark is white.
 - Tyre compounds keep their own colours (`COMPOUND_COLORS`) as small dots, never as large fills.
 - The shareable ratings card is drawn on a canvas in the same world: sheet paper, a bench header and footer band, Barlow Condensed name, Courier figures, and the deep link printed on it.
 

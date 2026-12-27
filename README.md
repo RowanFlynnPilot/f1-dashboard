@@ -13,16 +13,16 @@ Three public sources are fetched, joined, validated and deployed on a schedule w
 | Sheet | What's on it |
 |---|---|
 | **Overview** | The last Grand Prix as a lap chart (positions by lap, pit stops, yellow flags) with a stopwatch scrubber, the standings, the podium and the next race |
-| **Standings** | The title fight (points left, who can still win, what clinches it, simulated odds and a what-if grid), the championships, points progression, where each driver finishes, each team's qualifying gap to pole, a generated season narrative |
+| **Standings** | The title fight (points left, who can still win, what clinches it, simulated odds and a what-if grid) or the season in review, how the odds moved and how well they did, the championships, points progression, where each driver finishes, each team's qualifying gap to pole, a generated season narrative |
 | **Race Results** | Every race and sprint classification with starting grid, places gained, lap-1 gains, on-track passes and OpenF1 sector data |
 | **Sector Times** | Best sectors and speed traps per session, a circuit map coloured by the fastest team in each sector |
-| **Telemetry** | Race replay on the circuit outline, gap to the winner, lap times with the weather, race-pace distributions, positions, tyre strategy and fuel-corrected degradation, mini-sector dominance, and Lap Compare: two drivers' speed, throttle and brake through the same lap |
-| **Head to Head** | Driver ratings (season percentiles in nine metrics, with a downloadable card and a link per driver), and team-mate battles in qualifying, race finishes and points |
+| **Telemetry** | Race replay on the circuit outline, gap to the winner, lap times with the weather, race-pace distributions, positions, tyre strategy and fuel-corrected degradation, undercuts, mini-sector dominance, and Lap Compare: two drivers' speed, throttle and brake through the same lap |
+| **Head to Head** | Driver ratings (season percentiles in nine metrics, with a downloadable card and a link per driver), a model of how much is the driver and how much the car, and team-mate battles in qualifying, race finishes and points |
 | **Pit Stops** | Every stop of every race, ranked against that race's median, with the pit-lane time and the time stationary in the box |
 | **Quotes** | What drivers said after each session, extracted from F1's reaction videos |
 | **Schedule** | The calendar in your time zone, with sprint weekends and results |
 
-Every view has its own URL, so links go straight to it, for example [the Spanish GP replay at lap 30](https://rowanflynnpilot.github.io/f1-dashboard/#tab=telemetry&r=14&lap=30). Back and Forward move between sheets.
+Every view has its own URL, so links go straight to it, for example [the Spanish GP replay at lap 30](https://rowanflynnpilot.github.io/f1-dashboard/#tab=telemetry&r=14&lap=30). Back and Forward move between sheets, and a finished season stays open at `?season=2026`.
 
 ![Telemetry: the race replay at lap 30 with the gap-to-winner chart](docs/telemetry.png)
 
@@ -34,11 +34,21 @@ Every derived number has a "How this is computed" note under its chart, and the 
 - **Fuel-corrected degradation.** A car gets about 0.03 s a lap quicker as it burns fuel, which hides tyre wear, so the stint slope adds it back.
 - **Filtered overtakes.** OpenF1 records every position swap; about four in five are pit cycles, lapping or safety-car shuffles. What's left counts as a pass.
 - **Title odds.** A seeded Monte Carlo replays the remaining sessions thousands of times, drawing each driver's results from their own season, beside the exact maths of points left and clinch conditions.
+- **Checked against what happened.** The odds are rerun as they stood after every round. One title can't test them, so the same simulation is scored on 396 smaller calls (who scores at the next race): its squared error is about 40% lower than giving everyone the same chance. The backtest also caught a fault: one win in round 1 used to read as a 100% title chance.
+- **Driver or car.** A rank-ordered logit model splits each finishing order between the two, after [van Kesteren and Bergkamp](https://arxiv.org/abs/2203.08489), with settings cross-validated race by race and ranges from resampling.
 - **Percentiles.** Driver ratings rank nine season metrics among drivers with five or more starts and ship precomputed in `season-stats.json`, so the browser doesn't download every race to work them out.
 
 [docs/DATA.md](docs/DATA.md) describes every file and field, and the licences the data comes under.
 
+During the season, the Title Fight sheet does the maths:
+
 ![The Title Fight: points left, the clinch condition, simulated title odds and a what-if grid](docs/title-fight.png)
+
+Afterwards, the odds are held to account:
+
+![How the Odds Moved: title odds after each round, beside a table of what the simulation said and what happened](docs/odds.png)
+
+![Driver or Car: each driver's and each car's chance of finishing ahead of an average rival, with ranges](docs/driver-or-car.png)
 
 Every driver has a shareable ratings card, drawn in the browser from the same numbers, with a link back to their page:
 
@@ -54,7 +64,7 @@ flowchart LR
   FJ --> V{"validate-data.mjs"}
   FO --> V
   FQ --> V
-  FJ --> S["build-season-stats.mjs<br/>percentiles"]
+  FJ --> S["build-season-stats.mjs<br/>percentiles, models"]
   FO --> S
   S --> V
   V -- pass --> B["vite build"] --> P["GitHub Pages"]
@@ -63,12 +73,13 @@ flowchart LR
   O -. "Lap Compare, on demand" .-> A
 ```
 
-A GitHub Actions workflow runs on every push and on three crons timed around race weekends (Saturday evening, Sunday night, Monday morning, UTC).
+A GitHub Actions workflow runs on every push and on eight staggered slots each race weekend, because GitHub starts scheduled runs hours late.
 
 - **Three sources, one join.** Jolpica supplies the official classification, OpenF1 the lap-by-lap data. Their names disagree (OpenF1's "Bahrain Grand Prix" is Jolpica's "Bahrain Grand Prix in Malaysia"), so meetings are joined to rounds by race date and stamped with the round.
 - **Incremental, and it persists itself.** A race weekend is final once its race has lap positions, so OpenF1 meetings are served from a cache that CI commits back to `main` after each deploy. The same commit keeps the validator's baseline current and keeps the repository active, so GitHub never disables the schedule for inactivity.
 - **Validated before it ships.** `validate-data.mjs` fails the deploy on malformed data (a truncated classification, a season under way with no standings) or on data that shrank since the last deploy, so a bad fetch leaves the previous site live. A new season legitimately starts empty and is recognised as such, and a manual `allow_shrink` covers a round leaving the calendar.
-- **Fails soft, and says so.** Each source can fail without blocking the others. The run then turns red, and a job summary lists what each source shipped and whether quotes lag the results.
+- **Fails soft, and says so.** Each source can fail without blocking the others. The run then turns red, and a job summary lists what each source shipped and whether quotes lag the results. A second failure in a row opens a GitHub issue, which closes itself on recovery: in November 2026 the results source began refusing unidentified clients, and red runs alone went unnoticed for a month.
+- **Easy on its sources.** Every request says who is asking. Rounds that settled two weeks ago come from the previous file, so a run makes about a dozen requests to Jolpica instead of a hundred, with a full refetch each week to pick up corrections.
 - **Correct under real-world edge cases.** Teams follow each round's classification (2026: Lawson moved to Red Bull at round 12, so head-to-heads and team breakdowns split at that round). Retirements come from Jolpica's position text, not its numeric position. The points delta follows the round the standings cover, which matters on a sprint Saturday.
 - **Pre-rendered, then hydrated.** The build renders the Overview to HTML with the day's data, so the first sheet paints with the page instead of after the script; React then adopts that HTML rather than redrawing it. Both renders use the build's clock and UTC so they match exactly. Lighthouse mobile: performance in the 90s, accessibility 100, layout shift ~0.
 - **Precomputed where a browser would struggle.** Lap Compare's default view ships inside the meeting file, so the Telemetry tab opens without live API calls; OpenF1's free tier allows about three requests a second.
@@ -107,7 +118,7 @@ python scripts/fetch-driver-quotes.py                       # extract quotes
 scripts/                       fetch scripts, validator, commit and summary helpers
 src/App.jsx                    the dashboard: every sheet and component
 src/prerender.jsx              server entry for the build-time pre-render of the Overview
-src/data.js                    pure data logic (transforms, joins, race pace, passes, title odds, percentiles)
+src/data.js                    pure data logic (transforms, joins, race pace, passes, title odds, percentiles, models)
 src/styles.css                 design tokens and sheet styles
 public/                        fetched data (data.json, openf1/, driver-quotes.json, season-stats.json, tracks.json)
 docs/DATA.md                   data dictionary: every file and field

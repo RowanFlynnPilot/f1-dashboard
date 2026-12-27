@@ -295,7 +295,7 @@ export function pointsAddUp(drivers, races, sprints) {
   return drivers.every(d => (sum[d.driverId] || 0) === d.pts);
 }
 
-async function main({ useCache = true } = {}) {
+async function main({ useCache = true, weekly = true } = {}) {
   console.log(`\n🏎️  Fetching F1 ${SEASON} data from Jolpica API...\n`);
 
   // A new season is about to replace data.json: keep the old one first
@@ -337,7 +337,7 @@ async function main({ useCache = true } = {}) {
   // move the points (three 2026 grid slots changed months later)
   const stored = fs.existsSync(prevPath) ? JSON.parse(fs.readFileSync(prevPath, "utf8")) : null;
   const fresh = stored && now - new Date(stored.fullFetchedAt || 0) < 7 * 24 * 3600 * 1000;
-  const prev = useCache && fresh ? stored : null;
+  const prev = useCache && (fresh || !weekly) ? stored : null;
   const settled = settledRounds(prev, schedule, now, SEASON);
   if (settled.size) console.log(`📦 ${settled.size} settled rounds served from the previous data.json\n`);
   const kept = list => (list || []).filter(x => settled.has(x.round));
@@ -562,7 +562,12 @@ async function main({ useCache = true } = {}) {
 
 // Only run when executed directly — the exported helpers are imported by test/
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  // The weekly refetch is ~95 requests; if it's refused, this run makes do with the
+  // settled rounds it has and the next one tries again
   main().catch(err => {
+    console.warn(`⚠️  ${err.message}. Trying again with the settled rounds from the previous data.json`);
+    return main({ weekly: false });
+  }).catch(err => {
     console.error("❌ Error fetching data:", err);
     process.exit(1);
   });

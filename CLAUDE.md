@@ -23,6 +23,9 @@ f1-dashboard/
 │   ├── validate-data.mjs           ← CI gate: fails the deploy if fetched data is malformed or shrank vs HEAD
 │   ├── commit-data.sh              ← CI: commits this run's data on top of the latest main (never skips)
 │   ├── merge-video-ids.mjs         ← CI: merges discovered video IDs into main's (main wins)
+│   ├── user-agent.mjs              ← USER_AGENT sent by every fetch script (Jolpica answers 403 to runtime defaults)
+│   ├── archive-season.mjs          ← copies a finished season to public/archive/{year}/ before the next one overwrites it
+│   ├── source-alert.mjs            ← CI: opens a GitHub issue after two failed runs in a row, closes it on recovery
 │   ├── run-summary.mjs             ← CI: job summary + "quotes lag" warning annotation + the data-quality section
 │   ├── data-quality.mjs            ← qualityChecks(): non-blocking assertions over the shipped data (points add up, race-control/extras versions, neutralised share, passes kept, quotes on the roster)
 │   └── weekly-transcripts.ps1      ← local scheduled task: fetch transcripts, commit, push (see Quote workflow)
@@ -32,7 +35,7 @@ f1-dashboard/
 │   ├── main.jsx                    ← React entry point + root error boundary
 │   ├── App.jsx                     ← ~4,800 lines, ALL tabs and components in one file
 │   ├── prerender.jsx               ← SSR entry: renderToString(<App initialRaw renderAt/>) for the build-time pre-render
-│   ├── data.js                     ← pure data logic: transformData, head-to-head, statuses, joins + the analytics layer (green-flag laps, race pace, passes, lap-1 gains, mini-sectors, title outlook, season percentiles)
+│   ├── data.js                     ← pure data logic: transformData, head-to-head, statuses, joins + the analytics layer (green-flag laps, race pace, passes, lap-1 gains, mini-sectors, title outlook, season percentiles, driver/car model, forecast record, undercuts)
 │   └── styles.css                  ← design tokens + sheet styles
 ├── public/
 │   ├── data.json                   ← Jolpica: standings, results, qualifying, pit stops
@@ -57,6 +60,10 @@ f1-dashboard/
 - **Static data files** — Data is fetched at build time by scripts, saved as JSON in `public/`, and loaded client-side via `fetch()`. Only `data.json` gates first paint; the OpenF1 payload is split into a light `openf1/index.json` plus per-meeting files that lazy-load when Sector Times / Telemetry / Race Results need them (all output minified — pretty-printing tripled the old single-file payload). One runtime exception: the Telemetry tab's Lap Compare live-fetches OpenF1 `/car_data` + `/location` for laps other than its default (gated on the tab being open, requests spaced 400 ms apart with 429 backoff, cached in sessionStorage). The default pair and lap ship precomputed in the meeting file (`lapCompareDefault`), so opening the tab makes no live calls.
 - **Deep links** — the URL hash carries the tab and its selection (`#tab=results&r=14`, `#tab=telemetry&r=14&lap=30`, `#tab=sectors&r=14&s=qualifying`). Tab changes push history entries (Back/Forward work); selections replace. `TAB_SLUGS` / `SESSION_SLUGS` in App.jsx define the names; a bare `#lap=N` still opens the Overview. Driver Ratings: `#tab=h2h&d=<Jolpica driverId>` (e.g. `max_verstappen`).
 - **GitHub Actions deployment** — Uses `npm ci` (requires `package-lock.json`). Source set to "GitHub Actions" in Pages settings, not branch-based.
+- **Seasons** — `?season=2026` (query, not hash) reads every data file from `public/archive/2026/` (`DATA_BASE` in App.jsx); a season with no archive redirects to the current one. The header links archived seasons once there are any (`data.archivedSeasons`).
+- **Charts are drawn in real pixels** — `useWidth()` gives the SVG's rendered width as W. Never use `preserveAspectRatio="none"` on a chart with text or dots (the smoke test checks), and nothing on a sheet goes under 11 px.
+- **Race clocks** — `raceClock(drivers)` turns lap start times into cumulative times. Don't sum lap times: OpenF1 misses laps, which put cars up to 258 s out in the replay.
+- **Script after paint** — `prerender.mjs` moves the bundle and data.json behind the pre-rendered page's first paint (immediately for deep links and hidden tabs).
 - **Vite base path** — `vite.config.js` has `base: '/f1-dashboard/'` for GitHub Pages subdirectory hosting.
 
 ## Data Sources
@@ -64,7 +71,10 @@ f1-dashboard/
 ### Jolpica API (Ergast successor)
 - Base URL: `https://api.jolpi.ca/ergast/f1`
 - Provides: driver standings, constructor standings, race results, sprint results, qualifying results, pit stops, schedule
-- Rate limit: be polite, 400ms sleep between requests
+- **Identify the client**: `scripts/user-agent.mjs` on every request. Jolpica blocks runtime-default User-Agents with a 403 (discussion #386); that froze the site at R21 from 2026-11-23 to 2026-12-26. Never put a personal email in it.
+- Rate limit: 4 req/s, 500/h; 400ms sleep between requests
+- **Settled rounds are cached**: rounds that ended 14+ days ago and are complete in the previous data.json are reused (`settledRounds`), so a run makes ~11 requests. Everything is refetched if the standings no longer match the stored results (`pointsAddUp`) and once a week regardless (`fullFetchedAt`), because Jolpica corrects details like grid slots months later. A grid slot past the last car is a pit-lane start (`pitLaneAsZero`).
+- **Licence**: Jolpica and OpenF1 data are CC BY-NC-SA 4.0, and Jolpica's maintainer asks users not to redistribute it. The page must not offer the JSON as a download or call it free to use; keep the footer credit.
 - Fetched by: `scripts/fetch-f1-data.mjs`
 - Output: `public/data.json`
 - Race results + pit stops are fetched once a race has ended (date + start time + 3h). Qualifying and sprint results are also fetched for the **in-progress weekend** (from 3 days before the race), so the Saturday build already carries them.
@@ -92,6 +102,7 @@ f1-dashboard/
 
 ### Season stats (derived)
 - `scripts/build-season-stats.mjs` runs `buildSeasonStats()` (src/data.js) over `data.json` + every meeting file → `public/season-stats.json`: nine metrics per driver (`SEASON_METRICS`) with percentiles among drivers with 5+ starts. CI step after the fetches, `continue-on-error`; committed back with the data. Precomputed because the browser would need every meeting file (~4.5 MB).
+- The same file carries `model` (`driverCarModel`: rank-ordered logit, penalties 8 driver / 2 car from leave-one-race-out validation, 80% ranges from resampled races), `forecast` (`forecastRecord`: title odds rerun after each round plus calibration on points finishes) and `undercuts` totals. `PRIOR_RACES` (1.5) in `drawFinish` keeps a single win from settling the odds; both it and the penalties were tuned on 2026, so recheck them on a second season.
 - Metric definitions live in `SEASON_METRICS` (label, unit, better, note); the app renders the notes, so change them there.
 
 ### YouTube + Claude API (driver quotes)
@@ -140,12 +151,12 @@ YouTube blocks GitHub Actions IPs, so transcripts cannot be fetched in CI. The f
 
 | Tab | Content |
 |-----|---------|
-| Overview | Lap chart of the last GP (LapSheet: chart, read-out, stopwatch), standings billing, podium, constructors, next race (or season opener / season complete), driver reactions |
-| Standings | Title Fight (`titleOutlook`: points left, alive, clinch line, seeded Monte Carlo odds, what-if grid), championships, points progression, finishing-position heatmap, qualifying gap-to-pole small multiples, season narrative |
+| Overview | Lap chart of the last GP (LapSheet: chart, read-out, stopwatch), standings billing, podium, constructors, next race (or season opener / season complete with its tallies), driver reactions; the podium sits under the lap chart |
+| Standings | How the Odds Moved (`season-stats.json` → `forecast`), Title Fight (`titleOutlook`: points left, alive, clinch line, seeded Monte Carlo odds, what-if grid), championships, points progression, finishing-position heatmap, qualifying gap-to-pole small multiples, season narrative |
 | Race Results | Classification with real grid slot and places gained, Lap 1 gains and filtered on-track Passes (GPs with OpenF1 extras), DNF/DSQ labels, dropdown race selector, OpenF1 sector enrichment |
 | Sector Times | Meeting/session selectors, driver comparison, speed traps, sector map |
-| Telemetry | Race Replay (track dots + leaderboard), gap chart, Lap Compare, lap-time chart + weather strip, race-pace box plots, position chart, tyre strategy & fuel-corrected degradation (`FUEL_S_PER_LAP`), speed trace, mini-sector dominance map |
-| Head to Head | Driver Ratings (percentile bars from `season-stats.json`, `#tab=h2h&d=<driverId>`, canvas-drawn PNG card), team-mate battles per pairing |
+| Telemetry | Race Replay (track dots + leaderboard), gap chart, Lap Compare, lap-time chart + weather strip, race-pace box plots, position chart, tyre strategy, undercuts & fuel-corrected degradation (`FUEL_S_PER_LAP`), speed trace, mini-sector dominance map |
+| Head to Head | Driver Ratings (percentile bars from `season-stats.json`, `#tab=h2h&d=<driverId>`, canvas-drawn PNG card), Driver or Car? (`model`), team-mate battles per pairing |
 | Pit Stops | Ranked pit-lane times (Jolpica), thresholds relative to each race's median, Stopped column = OpenF1 stationary time joined by car number + lap ±1 |
 | Quotes | Post-session driver quotes grouped by round, session pill filters |
 | Schedule | Full calendar in the viewer's time zone, sprint flags, live completion status |
@@ -156,7 +167,7 @@ The visual world (chosen Sept 2026 via the Impeccable skill; recorded in `DESIGN
 
 ### Tokens
 - Bench (page ground): `--bench #1B1F24` · sheet (paper): `--sheet #DDE4EA`, `--panel #E7EDF2` · printed rules: `--rule #9DB3CF`, `--rule-soft`, `--rule-faint`
-- Ink: `--ink #14181D`, `--ink-2..5` for secondary text · record red `--red #D62828` (fastest / leader / active only) · `--green #1B7F4B` positive deltas · `--amber`, `--yellow` (flags), `--purple`
+- Ink: `--ink #14181D`, `--ink-2..5` for secondary text · record red `--red #D62828` (fastest / leader / active only) · `--green #176E3E` positive deltas · `--amber`, `--yellow` (flags), `--purple`
 - Translucent ink ramp `--w015 … --w90`: App.jsx's old `rgba(255,255,255,α)` literals were remapped to these so the whole hierarchy survived the flip to paper. Keep using them for subtle fills/borders.
 - Fonts (loaded in `index.html`): `--font-head` Barlow Condensed (headings, labels, tabs), `--font-ui` Barlow (body), `--font-data` Courier Prime (every numeral and data cell; `fontVariantNumeric:"tabular-nums"` sites also set it).
 
@@ -249,7 +260,7 @@ Steps:
 3. `node scripts/validate-data.mjs` — hard-fails the deploy if data is malformed or shrank vs the committed baseline (a failed build keeps the previous deploy live). Shrink checks are skipped when the season changes; `ALLOW_SHRINK` downgrades them to warnings.
 4. `npm run build` (with the Overview pre-render) → `npm run e2e` smoke test (fails the deploy; traces uploaded) → deploy to GitHub Pages
 5. **Commit the fetched data back to `main`** via `scripts/commit-data.sh` (run from a copy, since it resets the checkout): snapshot `public/data.json`, `public/openf1/`, `public/driver-quotes.json`, `public/season-stats.json`, reset to the latest `origin/main`, lay them back on top, merge `scripts/video-ids.json` (main wins), commit as `github-actions[bot]`, push with retries. It used to rebase, which silently skipped the commit whenever the quotes step had recorded new video IDs or a queued run followed another. `GITHUB_TOKEN` pushes never trigger workflows, so it can't loop. **Run `git pull` before pushing local work** — main moves after every deploy.
-6. `scripts/run-summary.mjs` writes the job summary (what each source shipped, quote lag, and the **Data quality** findings from `qualityChecks()` as warning annotations — never a failed run) — then the run turns red if any source failed. Add a check there whenever a new class of silent data failure turns up.
+6. `scripts/run-summary.mjs` writes the job summary (what each source shipped, quote lag, and the **Data quality** findings from `qualityChecks()` as warning annotations — never a failed run) — then the run turns red if any source failed, and `source-alert.mjs` opens an issue on the second failure in a row. Add a check there whenever a new class of silent data failure turns up.
 
 ### Why the commit-back step matters
 GitHub disables scheduled workflows after 60 days without a commit. That happened in August 2026 (last human push June 12 → crons silently stopped, site froze at the Hungarian GP). The bot commit after each run keeps the repo active year-round, including the off-season. `.github/dependabot.yml` (monthly, grouped) is a second source of activity.
@@ -266,12 +277,12 @@ GitHub disables scheduled workflows after 60 days without a commit. That happene
 4. If the tab needs new data, update `transformData()` in `src/data.js` (with a test in `test/data.test.mjs`) and the relevant fetch script
 
 ### Updating for a new season
-1. Change `scripts/season.json` — every script reads it, and the app takes the season from `data.json` (`SEASON_FALLBACK` in App.jsx only covers the loading screen). The validator skips shrink checks across a season change, and the sheets render a season-opener view until round 1. Dry-run first with `SEASON=2027 npm run fetch-data`.
+1. Change `scripts/season.json` — every script reads it, the next fetch archives the old season to `public/archive/{year}/`, index.html's titles follow it (`season-titles` in vite.config.js), and the app takes the season from `data.json` (`SEASON_FALLBACK` in App.jsx only covers the loading screen). The validator skips shrink checks across a season change, and the sheets render a season-opener view until round 1. Dry-run first with `SEASON=2027 npm run fetch-data` (this creates the archive too).
 2. Update `DRIVER_IMAGES` base64 map with new driver photos
 3. Update `DH_USE_B64` set if any CDN headshots fail
 4. Update `openf1/index.json` headshot URLs with new team/driver codes (they come from the OpenF1 `/drivers` endpoint on the next fetch)
 5. Run `npm run fetch-tracks` after any calendar change and add new circuits to `CIRCUIT_COUNTRIES` in `fetch-f1-data.mjs` (2026 R16 "Bahrain Grand Prix in Malaysia" at Sepang needed both)
-6. Check `YOUTUBE_RACE_ALIASES` in `fetch-driver-quotes.py` against the new calendar's names, and the static season facts in the Race Results tab ("Season Key Facts") and the Schedule's "Total Races" note
+6. Add the year to `SEASON_FACTS` in App.jsx (key facts, calendar note) and, if the title record falls, to `YOUNGEST_CHAMPIONS` in data.js. `YOUTUBE_RACE_ALIASES` applies only when the video's name isn't itself on the calendar. The CI summary's data-quality section lists circuits with no outline or country code
 
 ### Race results dropdown
 The Race Results tab has a dropdown selector (`selRace` state). Value is `"all"` or a race identifier (`1`, `2`, `"2S"` for sprints). Sprint identifiers have an "S" suffix. Only the meeting files for the race(s) on screen are loaded for sector enrichment.

@@ -21,6 +21,8 @@ Conventions: times are seconds (numbers) unless they are display strings from Jo
 |---|---|---|
 | `season` | number | Championship year |
 | `fetchedAt` | ISO time | When Jolpica was fetched |
+| `fullFetchedAt` | ISO time | When every round was last fetched. In between, rounds settled for two weeks are carried over from the previous file |
+| `archivedSeasons[]` | | Seasons kept under `archive/{season}/`: `season`, `champion`, `team`, `constructors` |
 | `completedRounds` / `totalRounds` | number | Grands Prix run / on the calendar |
 | `standingsRound` | number | The round the standings follow (on a sprint Saturday, the standings include the sprint) |
 | `drivers[]` | | Drivers' standings: `pos`, `name`, `driverId` (Jolpica id, e.g. `max_verstappen`), `team` (current, the last constructor), `teams[]` (every team this season, in order), `pts`, `wins`, `dob` (date of birth, `YYYY-MM-DD`) |
@@ -33,6 +35,8 @@ Conventions: times are seconds (numbers) unless they are display strings from Jo
 | `pitStops` | | The latest race's stops, same shape (kept for older app builds) |
 | `schedule[]` | | `round`, `name`, `circuit`, `date`, `time`, `country` (ISO code), `completed`, `sprint`, `sprintDate`, `sprintTime`, `winner` |
 
+Past seasons keep the same files under `archive/{season}/` (`scripts/archive-season.mjs`); the app opens one at `?season={season}`.
+
 ## season-stats.json
 
 Computed from `data.json` and every meeting file by `buildSeasonStats()` in `src/data.js`.
@@ -43,6 +47,10 @@ Computed from `data.json` and every meeting file by `buildSeasonStats()` in `src
 | `minStarts` | Starts a driver needs to be rated (5) |
 | `metrics[]` | `{key, label, unit, better: "low" \| "high", digits, note}`, one per metric below |
 | `drivers[]` | `{name, did, team, starts, metrics: {key: {value, n, pct}}}`. `value` is the season figure, `n` the number of races or sessions behind it, `pct` the percentile among rated drivers (0–100, 100 = best; null when unrated) |
+
+| `model` | `races`, `drivers[]` `{did, name, team, edge, lo, hi}` and `cars[]` `{team, edge, lo, hi}`: the chance (%) of finishing ahead of an average rival, for a driver in equal cars or a car with equal drivers, with an 80% range |
+| `forecast` | `rounds[]`; `drivers[]` `{n, t, odds[]}`, title odds (%) as they stood after each round; `points` `{calls, brier, baseline, bins[]}`, how often a predicted points finish happened, from round `from` |
+| `undercuts` | `{tries, worked}` over the season; each race's list is computed in the browser by `undercuts()` |
 
 | Metric | Season figure | Source |
 |---|---|---|
