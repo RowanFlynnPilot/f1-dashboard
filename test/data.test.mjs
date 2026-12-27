@@ -2,7 +2,7 @@
 //   npm test
 import test from "node:test";
 import assert from "node:assert/strict";
-import { transformData, countdownLabel, withStatus, meetingForRace, greenFlagLaps, racePace, onTrackPasses, lapOneGains, miniSectors, titleOutlook, remainingEvents, buildSeasonStats, titleClinch, ageOn, championAge, seasonReview } from "../src/data.js";
+import { transformData, countdownLabel, withStatus, meetingForRace, greenFlagLaps, racePace, onTrackPasses, lapOneGains, miniSectors, titleOutlook, remainingEvents, buildSeasonStats, titleClinch, ageOn, championAge, seasonReview, raceClock } from "../src/data.js";
 
 // A classification row in data.json's shape
 const row = (pos, driver, team, pts, extra = {}) => ({
@@ -343,4 +343,20 @@ test("onTrackPasses counts safety-car restart laps but not the standing restart 
   assert.equal(sc.kept, 1, "lap 11 is behind the SC; lap 13, the restart, is a real pass");
   const red = onTrackPasses({ drivers: [a, b], raceControlPeriods: [{ type: "RED", lapStart: 20, lapEnd: 21 }], overtakes: swaps([21, 22, 23]) });
   assert.equal(red.kept, 1, "21 under red, 22 the standing restart; 23 counts");
+});
+
+test("raceClock follows the lap clocks, so a lap OpenF1 missed doesn't shift a car", () => {
+  const full = car(1, { base: 90, laps: 6 }), noFirst = car(2, { base: 91, laps: 6 }), hole = car(3, { base: 92, laps: 6 });
+  noFirst.lapTimes.shift(); hole.lapTimes.splice(3, 1);
+  const c = raceClock([full, noFirst, hole]);
+  assert.deepEqual(c[1].cumArr.map(x => x.cum), [90, 180, 270, 360, 450, 540]);
+  assert.deepEqual(c[2].cumArr.map(x => [x.l, x.cum]), [[1, 91], [2, 182], [3, 273], [4, 364], [5, 455], [6, 546]], "was 91 s short, i.e. a lap ahead");
+  assert.equal(c[3].cumArr.length, 6); assert.equal(c[3].total, 552);
+});
+
+test("a finished round without a classification still has points to come", () => {
+  const sched = [{ r: 1, nm: "A", st: "done", sp: false }, { r: 2, nm: "B", st: "done", sp: false }];
+  const races = [{ r: 1, full: [{ did: "one", p: 1 }] }];
+  assert.deepEqual(remainingEvents(sched, [], races).map(e => e.round), [2]);
+  assert.equal(titleOutlook({ DS: [{ n: "A One", did: "one", t: "X", pts: 25 }], sched, races, sprints: [], sims: 10 }).events.length, 1, "so it isn't a season in review yet");
 });

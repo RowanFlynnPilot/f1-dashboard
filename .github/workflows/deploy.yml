@@ -31,6 +31,8 @@ permissions:
   contents: write            # the "commit fetched data back" step pushes to main
   pages: write
   id-token: write
+  actions: read              # source-alert.mjs looks at the previous run
+  issues: write              # and opens or closes the alert issue
 
 concurrency:
   group: "pages"
@@ -162,3 +164,13 @@ jobs:
         run: |
           echo "::error::A data source failed (Jolpica: ${{ steps.jolpica.outcome }}, OpenF1: ${{ steps.openf1.outcome }}, quotes: ${{ steps.quotes.outcome }}). The site deployed with the last good data for that source — check the step log."
           exit 1
+      # Two failed runs in a row open an issue; the next good one closes it
+      - name: Alert on repeated failures
+        if: always()
+        run: node scripts/source-alert.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOB_STATUS: ${{ job.status }}
+          JOLPICA_OUTCOME: ${{ steps.jolpica.outcome }}
+          OPENF1_OUTCOME: ${{ steps.openf1.outcome }}
+          QUOTES_OUTCOME: ${{ steps.quotes.outcome }}

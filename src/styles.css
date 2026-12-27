@@ -142,7 +142,15 @@ input[type=range]{accent-color:var(--red)}
 .tel-index button[aria-current]{color:var(--ink);border-bottom-color:var(--red)}
 .tel-sec{display:flex;flex-direction:column;gap:24px;scroll-margin-top:52px}
 .tel-sec:empty{display:none}
-.lapsheet-slot{min-height:620px}
+/* The chart scales with its column, so its slot does too: a fixed 620 px left a
+   100 px hole under it in the two-column Overview. Chart height is 53% of the
+   width, or 105.6% in LapChart's compact layout (columns under 640 px), plus the
+   read-out, stopwatch and note. */
+.lapsheet-slot{container-type:inline-size}
+.lapsheet-slot::before{content:"";float:left;height:calc(53cqw + 162px)}
+@container (max-width:639px){.lapsheet-slot::before{height:calc(105.6cqw + 162px)}}
+@container (max-width:399px){.lapsheet-slot::before{height:calc(105.6cqw + 224px)}}
+.lapsheet-slot::after{content:"";display:block;clear:both}
 .lapchart{min-width:0}
 .lapchart{position:relative;user-select:none}
 .lapchart svg{display:block;width:100%;height:auto;overflow:visible}
@@ -262,7 +270,9 @@ td{font-family:var(--font-ui)}
   .race-pills{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-snap-type:x proximity;overscroll-behavior-x:contain;padding-bottom:2px}
   .race-pills::-webkit-scrollbar{display:none}
   .race-pills>button{scroll-snap-align:start}
-  .lapsheet-slot{min-height:545px}
+  /* three lines whatever the date format: "Sun, Dec 6" becoming "Mon, 7 Dec" after
+     hydration rewrapped this and moved the chart */
+  .lap-sub{min-height:4.35em}
   .hdr{padding:14px 14px 0}
   .hdr-title{font-size:26px}
   .hdr-title small{letter-spacing:.1em;font-size:11px;white-space:normal}

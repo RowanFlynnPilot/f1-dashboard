@@ -1,6 +1,7 @@
 // Unit tests for the pure helpers in the data-fetch scripts. No network.
 //   npm test
 import test from "node:test";
+import fs from "node:fs";
 import assert from "node:assert/strict";
 import { parsePitSeconds, raceEnded, weekendActive, getCountryCode, outLabel, currentTeamId, mapResult, constructorBreakdowns, currentLineups } from "../scripts/fetch-f1-data.mjs";
 
@@ -328,4 +329,40 @@ test("qualityChecks flags the season's silent failures and stays quiet on good d
   const badQuotes = { rounds: [{ round: 13, sessions: { race: { quotes: [{ driver: "Yuki Nobody" }] } } }] };
   const found = qualityChecks({ data: { ...data, drivers: [{ ...data.drivers[0], pts: 26 }, data.drivers[1]] }, quotes: badQuotes, meetingsByRound: { 13: bad } });
   assert.deepEqual([...new Set(found.map(f => f.check))].sort(), ["points", "quotes", "race control", "versions"]);
+});
+
+import { settledRounds, pointsAddUp } from "../scripts/fetch-f1-data.mjs";
+import { alertAction } from "../scripts/source-alert.mjs";
+import { USER_AGENT } from "../scripts/user-agent.mjs";
+test("the scripts identify themselves (Jolpica answers 403 to runtime defaults)", () => {
+  assert.match(USER_AGENT, /^f1-season-sheets\/\d+\.\d+\.\d+ \(\+https:\/\/github\.com\//);
+  for (const f of ["fetch-f1-data", "fetch-openf1-data", "fetch-tracks"])
+    assert.match(fs.readFileSync(new URL(`../scripts/${f}.mjs`, import.meta.url), "utf8"), /"User-Agent": USER_AGENT/, `${f} sends it`);
+});
+
+test("settledRounds reuses only complete rounds two weeks old, this season", () => {
+  const r = [{ driver: "x" }];
+  const prev = { season: 2026, races: [1, 2, 3].map(round => ({ round, results: r })), qualifying: [1, 2, 3].map(round => ({ round, results: r })), pitStopsByRace: [1, 2, 3].map(round => ({ round, stops: r })), sprints: [] };
+  const schedule = [{ round: "1", date: "2026-10-01" }, { round: "2", date: "2026-10-08", Sprint: {} }, { round: "3", date: "2026-11-20" }, { round: "4", date: "2026-10-10" }];
+  const now = Date.parse("2026-11-25T00:00:00Z");
+  assert.deepEqual([...settledRounds(prev, schedule, now, 2026)], [1], "2 lacks its sprint, 3 is recent, 4 was never fetched");
+  assert.equal(settledRounds(prev, schedule, now, 2027).size, 0);
+  assert.equal(settledRounds(null, schedule, now, 2026).size, 0);
+  const res = pts => [{ results: [{ did: "a", pts }] }];
+  assert.equal(pointsAddUp([{ driverId: "a", pts: 33 }], res(25), res(8)), true);
+  assert.equal(pointsAddUp([{ driverId: "a", pts: 30 }], res(25), res(8)), false, "a late penalty");
+});
+
+test("alertAction: opens after two failures in a row, once, and closes on recovery", () => {
+  assert.equal(alertAction({ failed: true, previousFailed: false }), "none");
+  assert.equal(alertAction({ failed: true, previousFailed: true }), "open");
+  assert.equal(alertAction({ failed: true, previousFailed: true, openIssue: { number: 1 } }), "none");
+  assert.equal(alertAction({ failed: false, previousFailed: true, openIssue: { number: 1 } }), "close");
+  assert.equal(alertAction({ failed: false, previousFailed: true }), "none");
+});
+
+test("qualityChecks reports a finished race with no classification", () => {
+  const data = { season: 2026, drivers: [], constructors: [], races: [], sprints: [], schedule: [{ round: 22, name: "Qatar Grand Prix", date: "2026-11-29", time: "16:00:00Z" }] };
+  assert.deepEqual(qualityChecks({ data, now: Date.parse("2026-11-30T00:00:00Z") }), [], "not within a day");
+  assert.deepEqual(qualityChecks({ data, now: Date.parse("2026-12-26T00:00:00Z") }).map(f => f.check), ["results"]);
 });

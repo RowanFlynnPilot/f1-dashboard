@@ -1,5 +1,5 @@
 import { useState, useEffect, useLayoutEffect, useMemo, useCallback, useRef, Fragment, Component, memo } from "react";
-import { transformData, countdownLabel, withStatus, meetingRaceDay, meetingForRace, meetingTrackName, greenFlagLaps, racePace, onTrackPasses, lapOneGains, miniSectors, titleOutlook, titleClinch, championAge, YOUNGEST_CHAMPION_BEFORE_2026, seasonReview, pointsFor } from "./data.js";
+import { transformData, countdownLabel, withStatus, meetingRaceDay, meetingForRace, meetingTrackName, greenFlagLaps, racePace, onTrackPasses, lapOneGains, miniSectors, titleOutlook, titleClinch, championAge, YOUNGEST_CHAMPION_BEFORE_2026, seasonReview, raceClock, pointsFor } from "./data.js";
 
 // The season comes from data.json (scripts/season.json drives the fetch); this is
 // only the fallback before it loads.
@@ -864,7 +864,8 @@ export default function F1Dashboard({initialRaw=null,renderAt=null}){
 
   const{DS,CS,races,pits,pitsByRace,qualifying,h2h,completedRounds,totalRounds,fetchedAt,pitRaceName,leader,narrative,progression}=data;
   const sched=withStatus(data.sched,clock);
-  const seasonDone=sched.length>0&&sched.every(r=>r.st==="done");
+  // Complete once every race is run AND classified — a stalled fetch isn't a finished season
+  const seasonDone=sched.length>0&&sched.every(r=>r.st==="done"&&races.some(x=>!x.sprint&&x.r===r.r));
   const clinch=titleClinch({DS,sched,races}); // mathematically decided, possibly with rounds to go
   const season=data.season||SEASON_FALLBACK;
   const avgP=pits.length>0?`${(pits.reduce((a,b)=>a+b.s,0)/pits.length).toFixed(3)}s`:"N/A";
@@ -967,7 +968,7 @@ export default function F1Dashboard({initialRaw=null,renderAt=null}){
               <div className="hero-grid">
                 <div>
                   <h2 className="sheet-h" style={{fontSize:30}}>Lap chart · {lastRaceFull?lastRaceFull.nm:"—"}</h2>
-                  <p className="sheet-sub">{lastRaceFull?`Round ${lastRaceFull.r} · ${lastRaceFull.ci} · ${dateFmt(lastRaceFull.dt,lastRaceFull.tt)}`:""}{(total||lastRaceFull?.full?.[0]?.laps)?` · ${total||lastRaceFull.full[0].laps} laps`:""}{winnerName?` · won by ${winnerName}`:""}{lastRaceFull?.tm?` in ${lastRaceFull.tm}`:""}</p>
+                  <p className="sheet-sub lap-sub">{lastRaceFull?`Round ${lastRaceFull.r} · ${lastRaceFull.ci} · ${dateFmt(lastRaceFull.dt,lastRaceFull.tt)}`:""}{(total||lastRaceFull?.full?.[0]?.laps)?` · ${total||lastRaceFull.full[0].laps} laps`:""}{winnerName?` · won by ${winnerName}`:""}{lastRaceFull?.tm?` in ${lastRaceFull.tm}`:""}</p>
                   {/* The slot holds the lap sheet's height while its meeting file loads — the
                       one-line note used to jump to ~600 px and push the page down (CLS 0.3) */}
                   <div className="lapsheet-slot">
@@ -2156,8 +2157,8 @@ export default function F1Dashboard({initialRaw=null,renderAt=null}){
       <footer className="colophon">
         <span>Built by <a href="https://github.com/RowanFlynnPilot">RowanFlynnPilot</a></span>
         <span><a href="https://github.com/RowanFlynnPilot/f1-dashboard">Source &amp; data pipeline on GitHub</a></span>
-        <span>Data · Jolpica F1 · OpenF1 · Formula 1 on YouTube</span>
-        <span>Raw data · {[["data.json","results"],["season-stats.json","ratings"],["openf1/index.json","OpenF1 index"],["driver-quotes.json","quotes"]].map(([p,l],i)=><Fragment key={p}>{i>0&&" · "}<a href={import.meta.env.BASE_URL+p} download>{l}</a></Fragment>)} · <a href="https://github.com/RowanFlynnPilot/f1-dashboard/blob/main/docs/DATA.md">data dictionary</a></span>
+        <span>Data provided by <a href="https://github.com/jolpica/jolpica-f1">Jolpica API</a> and <a href="https://openf1.org">OpenF1</a>, CC BY-NC-SA 4.0 · quotes from Formula 1 on YouTube</span>
+        <span><a href="https://github.com/RowanFlynnPilot/f1-dashboard/blob/main/docs/DATA.md">Data dictionary</a></span>
         <span>Unofficial fan project · not affiliated with Formula 1</span>
       </footer>
     </div>
@@ -2888,11 +2889,7 @@ const ReplayPanel=memo(function ReplayPanel({cur,race,tracks,allDrivers,telMeeti
   // the segments drop straight into the replay svg's coordinate system.
   const sectors=useMemo(()=>tracks?splitTrackIntoSectors(tracks[trackKey]):null,[tracks,trackKey]);
   // Race duration = max cumulative race time across drivers
-  const lapsByDriver=useMemo(()=>Object.fromEntries(allDrivers.map(d=>{
-    const sorted=[...(d.lapTimes||[])].sort((a,b)=>a.l-b.l);
-    let cum=0;const cumArr=[];for(const l of sorted){cum+=l.t;cumArr.push({l:l.l,cum,t:l.t});}
-    return[d.number,{cumArr,total:cum}];
-  })),[allDrivers]);
+  const lapsByDriver=useMemo(()=>raceClock(allDrivers),[allDrivers]);
   // Gap-to-winner series for the mini chart: gap(d,lap)=cum[d][lap]−cum[winner][lap], where
   // winner = first in finishing order (most laps, then lowest total time). Static per race —
   // keyed only on lapsByDriver; colors/acronyms are looked up at render time.

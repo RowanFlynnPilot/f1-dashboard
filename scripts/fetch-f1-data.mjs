@@ -11,6 +11,7 @@
 
 import fs from "node:fs";
 import { pathToFileURL } from "node:url";
+import { USER_AGENT } from "./user-agent.mjs";
 
 // One season setting for every script (scripts/season.json); SEASON=2027 in the
 // environment overrides it for a dry run of the next season.
@@ -24,7 +25,7 @@ async function fetchJSON(url, retries = 3) {
   console.log(`  Fetching: ${url}`);
   for (let attempt = 0; ; attempt++) {
     try {
-      const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
+      const res = await fetch(url, { signal: AbortSignal.timeout(15000), headers: { "User-Agent": USER_AGENT } });
       if ((res.status === 429 || res.status >= 500) && attempt < retries) {
         const ra = parseInt(res.headers.get("retry-after") || "0", 10);
         const wait = Math.max(ra * 1000, 2000 * 2 ** attempt);
@@ -266,7 +267,30 @@ export function currentLineups(races, qualifying) {
   return lineups;
 }
 
-async function main() {
+// Rounds that need no refetch. Jolpica asks clients to cache, and a finished
+// weekend doesn't change: a round that ended two weeks ago and is complete in
+// the previous data.json is served from there (a full run was ~95 requests,
+// eight times a weekend). `pointsAddUp` is the guard against a late penalty.
+const SETTLED_MS = 14 * 24 * 3600 * 1000;
+export function settledRounds(prev, schedule, now, season) {
+  if (!prev || prev.season !== season) return new Set();
+  const has = (list, round) => (list || []).some(x => x.round === round && (x.results || x.stops || []).length > 0);
+  return new Set(schedule.filter(r => {
+    const round = parseInt(r.round);
+    const ended = new Date(`${r.date}T${r.time || "12:00:00Z"}`).getTime();
+    return now - ended > SETTLED_MS && has(prev.races, round) && has(prev.qualifying, round)
+      && has(prev.pitStopsByRace, round) && (!r.Sprint || has(prev.sprints, round));
+  }).map(r => parseInt(r.round)));
+}
+
+// Every driver's standings total equals their summed race and sprint points
+export function pointsAddUp(drivers, races, sprints) {
+  const sum = {};
+  for (const r of [...races, ...sprints]) for (const x of r.results) sum[x.did] = (sum[x.did] || 0) + (x.pts || 0);
+  return drivers.every(d => (sum[d.driverId] || 0) === d.pts);
+}
+
+async function main({ useCache = true } = {}) {
   console.log(`\n🏎️  Fetching F1 ${SEASON} data from Jolpica API...\n`);
 
   // 1. Get schedule
@@ -300,8 +324,15 @@ async function main() {
   const allPitStops = [];
   const allQualifying = [];
 
+  const prevPath = "public/data.json";
+  const prev = useCache && fs.existsSync(prevPath) ? JSON.parse(fs.readFileSync(prevPath, "utf8")) : null;
+  const settled = settledRounds(prev, schedule, now, SEASON);
+  if (settled.size) console.log(`📦 ${settled.size} settled rounds served from the previous data.json\n`);
+  const kept = list => (list || []).filter(x => settled.has(x.round));
+
   for (const race of [...completedRaces, ...activeWeekend]) {
     const round = parseInt(race.round);
+    if (settled.has(round)) continue;
     const ended = raceEnded(race, now);
     console.log(`📊 Fetching Round ${round}: ${race.raceName}${ended ? "" : " (weekend in progress — quali/sprint only)"}...`);
 
@@ -342,7 +373,8 @@ async function main() {
   }));
 
   // Race results
-  const races = raceResults.map(race => {
+  const byRound = (a, b) => a.round - b.round;
+  const races = [...kept(prev?.races), ...raceResults.map(race => {
     const results = (race.Results || []).map(mapResult);
 
     const fastestLapDriver = results.find(r => r.fastestLapRank === "1");
@@ -362,12 +394,12 @@ async function main() {
         team: fastestLapDriver.team,
       } : null,
     };
-  });
+  })].sort(byRound);
 
   // Sprint results — dated from the schedule's Sprint session: the sprint
   // endpoint carries the Sunday race date
   const schedByRound = Object.fromEntries(schedule.map(r => [parseInt(r.round), r]));
-  const sprints = sprintResults.map(race => {
+  const sprints = [...kept(prev?.sprints), ...sprintResults.map(race => {
     const results = (race.SprintResults || []).map(mapResult);
 
     const fastestLapDriver = results.find(r => r.fastestLapRank === "1");
@@ -387,7 +419,14 @@ async function main() {
         team: fastestLapDriver.team,
       } : null,
     };
-  });
+  })].sort(byRound);
+
+  // A stewards' decision can change a settled result; the standings then stop
+  // matching the stored rounds, so start over without the cache
+  if (settled.size && standingsRound <= Math.max(0, ...races.map(r => r.round)) && !pointsAddUp(drivers, races, sprints)) {
+    console.log("🔁 Standings no longer match the stored results — refetching every round\n");
+    return main({ useCache: false });
+  }
 
   // Schedule
   const sched = schedule.map(race => ({
@@ -401,15 +440,11 @@ async function main() {
     sprint: race.Sprint ? true : false,
     sprintDate: race.Sprint?.date || null,
     sprintTime: race.Sprint?.time || null,
-    winner: (() => {
-      const rr = raceResults.find(r => r.round === race.round);
-      if (rr && rr.Results && rr.Results[0]) return rr.Results[0].Driver.familyName;
-      return null;
-    })(),
+    winner: races.find(r => r.round === parseInt(race.round))?.results[0]?.driver || null,
   }));
 
   // Qualifying, in the app's shape (also feeds the current lineups below)
-  const qualifying = allQualifying.map(q => ({
+  const qualifying = [...kept(prev?.qualifying), ...allQualifying.map(q => ({
     round: q.round,
     raceName: q.raceName,
     results: q.results.map(r => ({
@@ -421,7 +456,7 @@ async function main() {
       q2: r.Q2 || null,
       q3: r.Q3 || null,
     })),
-  }));
+  }))].sort(byRound);
 
   // Constructor standings. Per-driver points come from the results, so a
   // driver who switched teams splits his points between them; `lineup` is the
@@ -439,9 +474,6 @@ async function main() {
       lineup: lineups[team] || [],
     };
   });
-
-  // Pit stops (most recent race)
-  const latestPits = allPitStops.length > 0 ? allPitStops[allPitStops.length - 1] : null;
 
   // Names from the standings; the team from that round's classification, so a
   // stop is filed under the team the driver raced for that weekend
@@ -470,13 +502,15 @@ async function main() {
   }).sort((a, b) => a.durationSec - b.durationSec);
 
   // Every completed race (the Pit Stops tab has a race selector)
-  const pitStopsByRace = allPitStops.map(entry => ({
+  const pitStopsByRace = [...kept(prev?.pitStopsByRace), ...allPitStops.map(entry => ({
     round: entry.round,
     raceName: entry.raceName,
     stops: mapStops(entry.pitStops, entry.round),
-  }));
+  }))].sort(byRound);
 
-  const pitStops = latestPits ? mapStops(latestPits.pitStops, latestPits.round) : [];
+  // The most recent race's stops, repeated for older app builds
+  const latestPits = pitStopsByRace.at(-1) || null;
+  const pitStops = latestPits?.stops || [];
 
   // Build final output
   const output = {

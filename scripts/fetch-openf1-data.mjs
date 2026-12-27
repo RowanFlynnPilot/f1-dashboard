@@ -14,6 +14,7 @@
 
 import fs from "node:fs";
 import { pathToFileURL } from "node:url";
+import { USER_AGENT } from "./user-agent.mjs";
 
 // One season setting for every script (scripts/season.json); SEASON=2027 in the
 // environment overrides it for a dry run of the next season.
@@ -31,7 +32,7 @@ export async function fetchJSON(url, retries = 3) {
   console.log(`  Fetching: ${url}`);
   for (let attempt = 0; ; attempt++) {
     try {
-      const res = await fetch(url, { signal: AbortSignal.timeout(20000) });
+      const res = await fetch(url, { signal: AbortSignal.timeout(20000), headers: { "User-Agent": USER_AGENT } });
       if ((res.status === 429 || res.status >= 500) && attempt < retries) {
         const ra = parseInt(res.headers.get("retry-after") || "0", 10);
         const base = res.status === 429 ? 10000 * (attempt + 1) : 3000 * 2 ** attempt;

@@ -15,11 +15,18 @@ import { RACE_CONTROL_VERSION, RACE_EXTRAS_VERSION } from "./fetch-openf1-data.m
 const NEUTRAL_SHARE_MAX = 0.4; // a race neutralised for more than this is likely a parsing slip
 const PASSES_KEPT_MIN = 0.05; // under 5% of OpenF1's swaps surviving as passes is suspect
 
-export function qualityChecks({ data, quotes, meetingsByRound = {} }) {
+export function qualityChecks({ data, quotes, meetingsByRound = {}, now = Date.now() }) {
   const out = [];
   const warn = (check, detail) => out.push({ check, detail });
   if (!data) return [{ check: "data", detail: "data.json unreadable" }];
   const all = [...(data.races || []), ...(data.sprints || [])];
+
+  // 0. Every race that finished more than a day ago has a classification
+  for (const s of data.schedule || []) {
+    const ended = new Date(`${s.date}T${s.time || "12:00:00Z"}`).getTime() + 3 * 3600e3;
+    if (now - ended > 24 * 3600e3 && !(data.races || []).some(r => r.round === s.round))
+      warn("results", `R${s.round} ${s.name.replace(" Grand Prix", "")}: finished ${s.date}, no classification`);
+  }
 
   // 1. Standings totals = summed result points (drivers and constructors)
   const byDriver = {}, byTeam = {};

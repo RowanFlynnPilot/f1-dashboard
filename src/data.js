@@ -648,11 +648,15 @@ function rng(seed) {
   return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 
-export function remainingEvents(sched, sprintsRun) {
+// With `races`, a finished round whose classification hasn't arrived still counts
+// as to come: its points aren't in the standings. Without that, a stalled fetch
+// turned "after round 21" into "final standings".
+export function remainingEvents(sched, sprintsRun, races = null) {
+  const scored = races && new Set(races.filter(r => !r.sprint).map(r => parseInt(r.r)));
   const ran = new Set((sprintsRun || []).map(s => (typeof s === "object" ? s.round ?? parseInt(s.r) : s)));
   const out = [];
   for (const r of sched || []) {
-    if (r.st === "done") continue;
+    if (r.st === "done" && (!scored || scored.has(r.r))) continue;
     if (r.sp && !ran.has(r.r)) out.push({ round: r.r, name: r.nm, kind: "sprint", max: SPRINT_POINTS[0] });
     out.push({ round: r.r, name: r.nm, kind: "race", max: RACE_POINTS[0] });
   }
@@ -664,7 +668,7 @@ export function remainingEvents(sched, sprintsRun) {
 // title is settled, leaving the fight for second. `CS` adds the constructors'
 // outlook from the same simulated run-ins (team = each driver's current team).
 export function titleOutlook({ DS, sched, races, sprints, sims = 4000, seed = 2026, exclude = [], CS = null }) {
-  const events = remainingEvents(sched, sprints);
+  const events = remainingEvents(sched, sprints, races);
   const maxLeft = events.reduce((s, e) => s + e.max, 0);
   const racers = (DS || []).filter(d => d.pts != null);
   const field = racers.filter(d => !exclude.includes(d.n));
@@ -919,4 +923,33 @@ export function seasonReview({ DS, CS, races, qualifying, h2h }) {
     leaders: [leader("Wins", wins), leader("Poles", poles), leader("Podiums", podiums), leader("Retirements", dnfs)].filter(Boolean),
     closestTeammates: closest ? { team: closest.team, a: closest.d1.n, b: closest.d2.n, score: `${closest.qual.d1}–${closest.qual.d2}` } : null,
   };
+}
+
+// ── Race clock ───────────────────────────────────────────────────────────────
+// Seconds from lights out to the end of each lap, per driver, for the replay
+// and the gap chart. Taken from the lap start times (`ds`), not by adding up lap
+// times: OpenF1 sometimes has no time for a lap (often lap 1), and a sum then
+// puts that car a whole lap out — 6 of 2026's 23 races, up to 258 s.
+// A lap ends where the next one starts; missing laps share the gap evenly.
+// → { [number]: { cumArr: [{ l, cum, t }], total } }
+export function raceClock(drivers) {
+  const starts = (drivers || []).flatMap(d => (d.lapTimes || []).filter(l => l.l === 1 && l.ds != null).map(l => l.ds));
+  // Nobody has a lap 1 (2026 Australia): count typical laps back from the first clock
+  const all = (drivers || []).flatMap(d => (d.lapTimes || []).filter(l => l.ds != null));
+  const typical = median(all.map(l => l.t)) || 0;
+  const t0 = starts.length ? Math.min(...starts) : all.length ? Math.min(...all.map(l => l.ds - (l.l - 1) * typical * 1000)) : null;
+  return Object.fromEntries((drivers || []).map(d => {
+    const laps = [...(d.lapTimes || [])].sort((a, b) => a.l - b.l);
+    const cumArr = [];
+    const push = (l, end) => { const prev = cumArr.at(-1)?.cum || 0; if (end > prev) cumArr.push({ l, cum: end, t: end - prev }); };
+    if (t0 == null || laps.some(l => l.ds == null)) { // no clock: fall back to adding up
+      let sum = 0; for (const l of laps) { sum += l.t; cumArr.push({ l: l.l, cum: sum, t: l.t }); }
+    } else laps.forEach((lap, i) => {
+      const begin = (lap.ds - t0) / 1000, lastLap = i ? laps[i - 1].l : 0, from = cumArr.at(-1)?.cum || 0;
+      for (let l = lastLap + 1, n = lap.l - lastLap; l < lap.l; l++) push(l, from + ((begin - from) * (l - lastLap)) / (n - 1));
+      const next = laps[i + 1];
+      push(lap.l, next?.l === lap.l + 1 ? (next.ds - t0) / 1000 : begin + lap.t);
+    });
+    return [d.number, { cumArr, total: cumArr.at(-1)?.cum || 0 }];
+  }));
 }

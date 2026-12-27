@@ -36,7 +36,7 @@ Every derived number has a "How this is computed" note under its chart, and the 
 - **Title odds.** A seeded Monte Carlo replays the remaining sessions thousands of times, drawing each driver's results from their own season, beside the exact maths of points left and clinch conditions.
 - **Percentiles.** Driver ratings rank nine season metrics among drivers with five or more starts and ship precomputed in `season-stats.json`, so the browser doesn't download every race to work them out.
 
-All the data is downloadable from the page footer; [docs/DATA.md](docs/DATA.md) describes every file and field.
+[docs/DATA.md](docs/DATA.md) describes every file and field, and the licences the data comes under.
 
 ![The Title Fight: points left, the clinch condition, simulated title odds and a what-if grid](docs/title-fight.png)
 
@@ -119,4 +119,4 @@ e2e/                           Playwright smoke test of the built site
 
 Race data from [Jolpica F1](https://github.com/jolpica/jolpica-f1) and [OpenF1](https://openf1.org). Driver quotes are extracted from [Formula 1's YouTube channel](https://www.youtube.com/@Formula1). Circuit outlines come from [bacinger/f1-circuits](https://github.com/bacinger/f1-circuits).
 
-The code is MIT-licensed. Formula 1 names, driver photos and team logos belong to their owners. This is an unofficial fan project and is not affiliated with Formula 1.
+The code is MIT-licensed. The race data is not: Jolpica and OpenF1 publish it under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (credit, non-commercial, share alike), and it remains theirs. Formula 1 names, driver photos and team logos belong to their owners. This is an unofficial fan project and is not affiliated with Formula 1.

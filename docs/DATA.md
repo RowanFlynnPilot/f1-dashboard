@@ -1,14 +1,16 @@
 # Data dictionary
 
-Everything the dashboard draws is a static JSON file in `public/`, rebuilt by CI after every race session and served next to the page. You can download any of them from the live site (links in the page footer) and use them freely; the race data itself is Jolpica's and OpenF1's.
+Everything the dashboard draws is a static JSON file in `public/`, rebuilt by CI after every race session and served next to the page. These files exist to draw the page; they aren't offered as a dataset.
+
+**Licence.** The race data belongs to its sources, not to this project, and this repository's MIT licence covers the code only. [Jolpica](https://github.com/jolpica/jolpica-f1/blob/main/TERMS.md) and [OpenF1](https://openf1.org) both publish under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/): credit them, no commercial use, share alike. Jolpica's maintainer also asks that its data not be redistributed. If you want the data, go to the source: Jolpica offers [CSV and SQL dumps](https://github.com/jolpica/jolpica-f1/blob/main/docs/database_dumps.md), OpenF1 a free historical API.
 
 | File | Built by | Size | What it holds |
 |---|---|---|---|
-| [`data.json`](https://rowanflynnpilot.github.io/f1-dashboard/data.json) | `scripts/fetch-f1-data.mjs` | ~500 KB | Standings, every classification, qualifying, pit stops, the calendar (Jolpica) |
-| [`season-stats.json`](https://rowanflynnpilot.github.io/f1-dashboard/season-stats.json) | `scripts/build-season-stats.mjs` | ~15 KB | Per-driver season metrics and percentiles (the Driver Ratings) |
-| [`openf1/index.json`](https://rowanflynnpilot.github.io/f1-dashboard/openf1/index.json) | `scripts/fetch-openf1-data.mjs` | ~30 KB | OpenF1 meetings and sessions (metadata only), driver headshots |
+| `data.json` | `scripts/fetch-f1-data.mjs` | ~500 KB | Standings, every classification, qualifying, pit stops, the calendar (Jolpica) |
+| `season-stats.json` | `scripts/build-season-stats.mjs` | ~15 KB | Per-driver season metrics and percentiles (the Driver Ratings) |
+| `openf1/index.json` | `scripts/fetch-openf1-data.mjs` | ~30 KB | OpenF1 meetings and sessions (metadata only), driver headshots |
 | `openf1/meetings/{meetingKey}.json` | `scripts/fetch-openf1-data.mjs` | ~250 KB each | One race weekend in full: laps, sectors, positions, stints, telemetry extracts |
-| [`driver-quotes.json`](https://rowanflynnpilot.github.io/f1-dashboard/driver-quotes.json) | `scripts/fetch-driver-quotes.py` | ~350 KB | Post-session driver quotes extracted from F1's reaction videos |
+| `driver-quotes.json` | `scripts/fetch-driver-quotes.py` | ~350 KB | Post-session driver quotes extracted from F1's reaction videos |
 | `tracks.json` | `scripts/fetch-tracks.mjs` | ~40 KB | SVG circuit outlines keyed by Jolpica race name |
 
 Conventions: times are seconds (numbers) unless they are display strings from Jolpica (`"1:22.670"`); timestamps are ISO 8601 UTC strings or, in compact OpenF1 rows, epoch milliseconds; a round is Jolpica's round number; a driver number is the car number.
