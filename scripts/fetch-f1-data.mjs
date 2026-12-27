@@ -12,6 +12,7 @@
 import fs from "node:fs";
 import { pathToFileURL } from "node:url";
 import { USER_AGENT } from "./user-agent.mjs";
+import { archivedSeasons, archiveSeason } from "./archive-season.mjs";
 
 // One season setting for every script (scripts/season.json); SEASON=2027 in the
 // environment overrides it for a dry run of the next season.
@@ -283,6 +284,10 @@ export function settledRounds(prev, schedule, now, season) {
   }).map(r => parseInt(r.round)));
 }
 
+// A pit-lane start is grid 0; Jolpica also writes it as a slot past the last car
+// ("23" of 22)
+export const pitLaneAsZero = rows => rows.map(r => (r.grid > rows.length ? { ...r, grid: 0 } : r));
+
 // Every driver's standings total equals their summed race and sprint points
 export function pointsAddUp(drivers, races, sprints) {
   const sum = {};
@@ -292,6 +297,9 @@ export function pointsAddUp(drivers, races, sprints) {
 
 async function main({ useCache = true } = {}) {
   console.log(`\n🏎️  Fetching F1 ${SEASON} data from Jolpica API...\n`);
+
+  // A new season is about to replace data.json: keep the old one first
+  archiveSeason({ next: SEASON });
 
   // 1. Get schedule
   console.log("📅 Fetching schedule...");
@@ -325,7 +333,11 @@ async function main({ useCache = true } = {}) {
   const allQualifying = [];
 
   const prevPath = "public/data.json";
-  const prev = useCache && fs.existsSync(prevPath) ? JSON.parse(fs.readFileSync(prevPath, "utf8")) : null;
+  // Once a week everything is refetched anyway: Jolpica corrects details that don't
+  // move the points (three 2026 grid slots changed months later)
+  const stored = fs.existsSync(prevPath) ? JSON.parse(fs.readFileSync(prevPath, "utf8")) : null;
+  const fresh = stored && now - new Date(stored.fullFetchedAt || 0) < 7 * 24 * 3600 * 1000;
+  const prev = useCache && fresh ? stored : null;
   const settled = settledRounds(prev, schedule, now, SEASON);
   if (settled.size) console.log(`📦 ${settled.size} settled rounds served from the previous data.json\n`);
   const kept = list => (list || []).filter(x => settled.has(x.round));
@@ -375,7 +387,7 @@ async function main({ useCache = true } = {}) {
   // Race results
   const byRound = (a, b) => a.round - b.round;
   const races = [...kept(prev?.races), ...raceResults.map(race => {
-    const results = (race.Results || []).map(mapResult);
+    const results = pitLaneAsZero((race.Results || []).map(mapResult));
 
     const fastestLapDriver = results.find(r => r.fastestLapRank === "1");
 
@@ -400,7 +412,7 @@ async function main({ useCache = true } = {}) {
   // endpoint carries the Sunday race date
   const schedByRound = Object.fromEntries(schedule.map(r => [parseInt(r.round), r]));
   const sprints = [...kept(prev?.sprints), ...sprintResults.map(race => {
-    const results = (race.SprintResults || []).map(mapResult);
+    const results = pitLaneAsZero((race.SprintResults || []).map(mapResult));
 
     const fastestLapDriver = results.find(r => r.fastestLapRank === "1");
     const sprintSession = schedByRound[parseInt(race.round)]?.Sprint;
@@ -516,6 +528,8 @@ async function main({ useCache = true } = {}) {
   const output = {
     season: SEASON,
     fetchedAt: new Date().toISOString(),
+    fullFetchedAt: settled.size ? prev.fullFetchedAt : new Date().toISOString(),
+    archivedSeasons: archivedSeasons(),
     completedRounds: completedRaces.length,
     totalRounds: schedule.length,
     standingsRound,

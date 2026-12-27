@@ -130,17 +130,20 @@ def schedule_race_names() -> list[str]:
 def canonical_race(title_race: str, names: list[str] | None = None) -> str:
     """Map a race name from a YouTube title to the Jolpica raceName it refers to.
 
-    An alias wins; an exact (case/accent-insensitive) name is kept; otherwise a
+    An exact (case/accent-insensitive) name is kept; then an alias whose race is
+    on this season's calendar; otherwise a
     title whose words all appear in exactly ONE scheduled round's name maps to
     that round ("Mexico Grand Prix" → "Mexico City Grand Prix"). Ambiguous or
     unmatched names come back unchanged, so the caller's warning still fires.
     """
-    alias = ALIASES_NORM.get(norm_race(title_race))
-    if alias:
-        return alias
     names = schedule_race_names() if names is None else names
+    # The calendar's own name first: aliases are per season (2026 ran its Bahrain
+    # round at Sepang; a real Bahrain Grand Prix must not be filed under it)
     if any(norm_race(n) == norm_race(title_race) for n in names):
         return title_race.strip()
+    alias = ALIASES_NORM.get(norm_race(title_race))
+    if alias and (not names or any(norm_race(n) == norm_race(alias) for n in names)):
+        return alias
     tokens = _race_tokens(title_race)
     hits = [n for n in names if tokens and tokens <= _race_tokens(n)]
     return hits[0] if len(hits) == 1 else title_race.strip()
@@ -661,7 +664,11 @@ def load_existing_quotes() -> dict:
     if OUTPUT_PATH.exists():
         try:
             with open(OUTPUT_PATH, encoding="utf-8") as f:
-                return json.load(f)
+                existing = json.load(f)
+            # Last season's file must not seed this one: rounds share numbers, so
+            # round 1 would look done (scripts/archive-season.mjs keeps the old one)
+            if existing.get("season") == SEASON:
+                return existing
         except (json.JSONDecodeError, KeyError):
             pass
     return {"season": SEASON, "fetchedAt": None, "rounds": []}

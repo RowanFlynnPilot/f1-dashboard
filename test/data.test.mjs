@@ -2,7 +2,7 @@
 //   npm test
 import test from "node:test";
 import assert from "node:assert/strict";
-import { transformData, countdownLabel, withStatus, meetingForRace, greenFlagLaps, racePace, onTrackPasses, lapOneGains, miniSectors, titleOutlook, remainingEvents, buildSeasonStats, titleClinch, ageOn, championAge, seasonReview, raceClock } from "../src/data.js";
+import { transformData, countdownLabel, withStatus, meetingForRace, greenFlagLaps, racePace, onTrackPasses, lapOneGains, miniSectors, titleOutlook, remainingEvents, buildSeasonStats, titleClinch, ageOn, championAge, seasonReview, raceClock, fitDriverCar, driverCarModel, forecastRecord, undercuts, youngestBefore } from "../src/data.js";
 
 // A classification row in data.json's shape
 const row = (pos, driver, team, pts, extra = {}) => ({
@@ -359,4 +359,53 @@ test("a finished round without a classification still has points to come", () =>
   const races = [{ r: 1, full: [{ did: "one", p: 1 }] }];
   assert.deepEqual(remainingEvents(sched, [], races).map(e => e.round), [2]);
   assert.equal(titleOutlook({ DS: [{ n: "A One", did: "one", t: "X", pts: 25 }], sched, races, sprints: [], sims: 10 }).events.length, 1, "so it isn't a season in review yet");
+});
+
+// Four cars, two drivers each; car A beats B beats C beats D, and the first driver
+// of each pair beats the second unless `upset` swaps them
+const grid = upset => ["A", "B", "C", "D"].flatMap(t => (upset ? [2, 1] : [1, 2]).map(k => ({ d: t + k, t })));
+
+test("fitDriverCar credits the car for what team-mates share and the driver for the rest", () => {
+  const races = Array.from({ length: 12 }, (_, i) => grid(i % 4 === 3));
+  const { drivers, cars } = fitDriverCar(races);
+  assert.ok(cars.A > cars.B && cars.B > cars.C && cars.C > cars.D);
+  for (const t of ["A", "B", "C", "D"]) assert.ok(drivers[t + 1] > drivers[t + 2], t + ": the usual winner of the pair rates higher");
+  assert.ok(cars.A - cars.D > drivers.A1 - drivers.A2, "the car explains more than the driver here");
+});
+
+test("driverCarModel gives ranges that contain the estimate, and waits for enough races", () => {
+  const race = i => ({ results: grid(i % 4 === 3).map(x => ({ did: x.d, driver: "Driver " + x.d, team: x.t, out: null })) });
+  assert.equal(driverCarModel(Array.from({ length: 5 }, (_, i) => race(i))), null);
+  const m = driverCarModel(Array.from({ length: 12 }, (_, i) => race(i)), { resamples: 20 });
+  assert.equal(m.drivers.length, 8); assert.equal(m.cars[0].team, "A");
+  for (const r of [...m.drivers, ...m.cars]) assert.ok(r.lo <= r.edge + 4 && r.hi >= r.edge - 4 && r.lo <= r.hi, JSON.stringify(r));
+});
+
+test("undercuts: first to stop from close behind, judged two laps after the other's stop", () => {
+  const mk = (number, base, pitLap, shift, stopCost) => { const c = car(number, { base, laps: 20 }); let t = c.lapTimes[0].ds + shift * 1000; c.lapTimes = c.lapTimes.map(l => { const extra = l.l === pitLap + 1 ? stopCost : 0; const o = { ...l, ds: t, t: base + extra, pit: l.l === pitLap + 1 }; t += o.t * 1000; return o; }); return c; };
+  const ahead = mk(1, 90, 12, 0, 24), behind = mk(2, 90, 10, 1.5, 20);
+  const [u, ...rest] = undercuts({ drivers: [ahead, behind] });
+  assert.equal(rest.length, 0);
+  assert.deepEqual([u.by, u.on, u.lapBy, u.lapOn, u.before, u.worked], [2, 1, 10, 12, 1.5, true]);
+  assert.equal(u.after, 2.5, "1.5 s behind, 4 s quicker stop");
+  assert.equal(undercuts({ drivers: [ahead, mk(2, 90, 10, 1.5, 24)] })[0].worked, false);
+  assert.equal(undercuts({ drivers: [ahead, mk(2, 90, 10, 5, 20)] }).length, 0, "too far back to be one");
+  assert.equal(undercuts({ drivers: [ahead, behind], raceControlPeriods: [{ type: "SC", lapStart: 11, lapEnd: 12 }] }).length, 0, "not under a safety car");
+});
+
+test("forecastRecord uses only earlier results and scores its own calls", () => {
+  const names = Array.from({ length: 14 }, (_, i) => "d" + i);
+  const races = Array.from({ length: 8 }, (_, k) => ({ r: k + 1, full: names.map((did, i) => ({ did, d: did, p: i + 1, pts: [25, 18, 15, 12, 10, 8, 6, 4, 2, 1][i] || 0 })) }));
+  const DS = names.map(did => ({ n: "X " + did, did, t: "T" + did }));
+  const f = forecastRecord({ DS, sched: races.map(r => ({ r: r.r, nm: "R" + r.r, sp: false })), races, sims: 200 });
+  assert.deepEqual(f.rounds, [1, 2, 3, 4, 5, 6, 7, 8]);
+  const d0 = f.drivers.find(d => d.n === "X d0");
+  assert.ok(d0.odds[0] < 95, "one win doesn't settle a title"); assert.equal(d0.odds.at(-1), 100);
+  assert.equal(f.points.calls, 3 * 14, "rounds 5-7 each call the next race");
+  assert.ok(f.points.brier < f.points.baseline);
+});
+
+test("youngestBefore is the record that season's champion had to beat", () => {
+  assert.equal(youngestBefore(2026).name, "Sebastian Vettel");
+  assert.equal(youngestBefore(2027).name, "Andrea Kimi Antonelli");
 });

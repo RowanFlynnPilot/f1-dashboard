@@ -1,15 +1,34 @@
 import { useState, useEffect, useLayoutEffect, useMemo, useCallback, useRef, Fragment, Component, memo } from "react";
-import { transformData, countdownLabel, withStatus, meetingRaceDay, meetingForRace, meetingTrackName, greenFlagLaps, racePace, onTrackPasses, lapOneGains, miniSectors, titleOutlook, titleClinch, championAge, YOUNGEST_CHAMPION_BEFORE_2026, seasonReview, raceClock, pointsFor } from "./data.js";
+import { transformData, countdownLabel, withStatus, meetingRaceDay, meetingForRace, meetingTrackName, greenFlagLaps, racePace, onTrackPasses, lapOneGains, miniSectors, titleOutlook, titleClinch, championAge, youngestBefore, seasonReview, raceClock, undercuts, pointsFor } from "./data.js";
 
 // The season comes from data.json (scripts/season.json drives the fetch); this is
 // only the fallback before it loads.
 const SEASON_FALLBACK = 2026;
 
-const F1_LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAABQCAIAAADTD63nAAABCGlDQ1BJQ0MgUHJvZmlsZQAAeJxjYGA8wQAELAYMDLl5JUVB7k4KEZFRCuwPGBiBEAwSk4sLGHADoKpv1yBqL+viUYcLcKakFicD6Q9ArFIEtBxopAiQLZIOYWuA2EkQtg2IXV5SUAJkB4DYRSFBzkB2CpCtkY7ETkJiJxcUgdT3ANk2uTmlyQh3M/Ck5oUGA2kOIJZhKGYIYnBncAL5H6IkfxEDg8VXBgbmCQixpJkMDNtbGRgkbiHEVBYwMPC3MDBsO48QQ4RJQWJRIliIBYiZ0tIYGD4tZ2DgjWRgEL7AwMAVDQsIHG5TALvNnSEfCNMZchhSgSKeDHkMyQx6QJYRgwGDIYMZAKbWPz9HbOBQAAAMGElEQVR42u2ca4xe1XWGn3ftb8bG9xmHEJQIaNIqQU0oTUFtbk1o0lZJIYka+iOqaKKGKlQ1djDYFS7mfkkoxDdIgUpVU4UfKYGmJOJHb2qhpU1LFYJQq4g0tUCUpsY2vowvM+estz++GWMTDPZ8Z+zB7Ecja+SZOTpn73ev9e611/mgUqlUXiuoPsaJimd+cPyanhFNfR24XU/961d8tgpQoK1L/eDbiin15Et+Ir24YAxSQYELLpMS1KQW/XoMZY2ZDw6et2W3aEixCDfdDUZCQfPl5+zWL7+0e7NqUAICEhK1felIJ8Ep6FRxKpyK3ohGnIvFQpiH5oi5MAQ9VHBYAcJwQIGvF3EZEo2E/0vlCtjiJtEHQ7eKN6QmcCcD0Yh5poRvVbm7bfIwSUOzJz69eIsqZ0g/I52L3wVnWKfgBXiuLSybqV/OgxKiD0qRr0NaGIJ5ivsiVtubnUKriq5Kz8nc38VMG1pYIm2OWIEezJTTszMV9iXVToWWM6WPKX4ZzrJPdhbT4nGYgPbQtKiXu/vXp4U3NLBIsVO6VtyVBp8hbZA+nrnNzilfMZBwRaAl8EDECvNcZkAefhUfz7k44CvnqlwgXYTfC6POCbTXnsA+yLnXfd/h7A4wKh6O8gXzeBr5k9Lt0mltvoCji6FrYAHsj3KttCETXOx2Fpr3mBqUuVEuQr8jftZ25hiegKhKOuL5ngeKskHcbHZnzg9dLS13Nuk9MNSJbxOjxOOhS82jtpx66Y5qFghLqCcmALgwYjW8O3Pc3gNG0ZHBfJ349FF4qmgl8VCbyGdFbMIfSLY61U360zCeR/xJxGp7R7Y91ByZidUxDlQJSGcprpPOtyey3T21GawcuU/vwULF1yNWm2fdgj4b3IJG29wxVXYZPBwulp6PuBL92ZGlv+MjrB400jBcod5leEk2LxxUr6oc+XwvQjtLWSvubhOzNLhF+u3MMXt/FwWkBBSj8PcRy/B/ZIZ9tLVoHZtABSR6d5Qviw9k7jQNLrVsfpTzLdT36SvM426x3hdsFGcn25wd+XTNwxGxTnF95n7cM83Rz9SMC2ty66dYEbHWLLB3ui3Vm0/Lp0eU9Yob3e6xAy0PXWPPydzVkU9vYUSxOeIy/O00duCc1tVmcH4FPTQBb1FZH/HJnNhlN2hGA9UJGQNbNCp+oFipeChb7LdErAtf2Hq73ULpwreFNALfjLLCPJNtgcQeYPZnKFCpxSjOj7IOn5HtdrurQHVwqV3gQysUOo51lBlYJz04SfHn0Vvl9lkb+KhYL70tc7s7K1MtROMR1ytuzxYodjvYIp2R8e/79LnoWvWWk002+zoylf0i8hAMw1DfvUmGCZTQQAsptTiZXG5G/ac8oEK9XGB7hR+96i/M0N/2/39c+iK6J9PkXLQmdLnT6bGuylRoRHoitBz9Y+YRlqmOtbAEBRp4Z/TuEB/MdqsNigHk7yk9zUNz0H6xRXoGNsPT0o/wFrMd77bHYD9MSBOQdouYrkU47oHKUKDAHrTFRrxDsQl/2Gxzupv0pyGYL301YpW9/WjKVMdUWAd8+ucibrKXZO7EvUEfnh4sRPtC31P8Hf4n6wn8Pwfvf1/BCUwGhB8LWRz+G//YwPjQ2DLzfxv2sLTvxefSp0vcCqe07Y6pvN9BmQptLbEG/WkmdsFtpyGmy/S3VHGbykXZ7HZODLaqEgSLpe2KB6V7zSPkRF9PjlPEWxVvhTfLbzSjeKE0z8yBObiHAgJPdm+9dgxXYxajHVHW4EfaZtxeFLpZ+nzmXrsrRwEakR6JWGaezDZw5y2THQx5TIZufSjKRvjpbLfKxdO/dH/fuxBaxX0RG+3vTiY0vVfxUfEe+6fsUTSXLAbkvqmaMgd99elQg8/s9lgJRgvEY1GWme9kizhH3CGdm2x3qssyVdkYurbNfdMtU824sMrkTjV+P+JKU9yMeaBV1d88L5H+OXrXOP/GBvfEr9O7WP4Fe0HmBN4HzUEtXDpmdbmZqcs0MAfmRPmK4urMMRL0u8EN1vxsd3bh0/vpb4ni6dDl1l86BylTzaCwBIFa6SekjYpfy2a77cGOaCZgEYxHuV26PdsxG8X7Q2vhvEzbu6bW94nU/tDAYsWPIi6H+zKx3xS6Xfp05g57oqP0J2JJ+Fsqy+2nM3vQDlCmmilhHfDpvxFxm32q8wUP5NP762YEPVZ0mfWojXOhtEbl9/CcbHeeiAeLfbszKv46esvwU9mCPiI2SG/vtEw1H02UuAndlmnTI5uZD8PT9OkLiBsjLnGOZzugqeyfV/Qi7lasde5MI85VbCDek802nF3srmdhoDoJRZTbpJud+53DxKrgSmekd3cRqA6UqZ4MLUcPd1em6lhYgUJq8M+pd4f4+Wy22YNkpcnzKeKZolX2/en+Nu7S0HX2vPROfOIdLLp/SoN+WPQF9FC2mLeFNoiPJdud7qSbCg3BAumrodXJVrc9qbWPzanXUdx/6Ve3pUuj91fk2dk8P1isbiFgVPGtEufZ9yfgN4l7i9bZytyFeyecqloQLJX+olc+bB5qW9CnSvyt9CvpLU66UFUDC2F/iUsiPpfeShZojpWqjjRiCQpqpFOldepd6Ildmc1g6WkCFqOxiBul9Zm2kc5T3CG/o223wgnZAdG3O03EDdK6zBYvQNeFLnXuT+/tLv2NBo+qLDPfywySY5L+jk5Y/UBl+NVSNuCfzNxuBukhPuBY/7WUS9P/lgkq8urQlSbSewau18/O9JdoVDwRscJ62C3obLFRvD/Z1lmg0kl4KGKTdHV6r90TjY9Dz4de3aej4Yi1aCXOzL2DzXqD5spDKncFa1vvdgKnR9kknZ/tgAWLPOjtQs0yVQ3D/Chfk1bbWzKRLg5uspZk+0Jnx8mTZapV8MBg3VQzKCxBIRpxpmKT+KXBZl3QSgkj8IxiZcQ326Z/ivfxiPXkaW1um2768+RL38xFw1DAEtiWcT+06riqqqAtobXonkzwyYpbxW9l7rLHu0h/LQQxIn87ynJ788yXqaYprAPdVJ9R3IKXZu5AvQHSdP8seVHogSiXp5+2sedI10qX2RPOaduLBs3BC9BO6fvS9+FptFXstvfhFrfIPt7hSvEkPOEEflFslN6V7q6ZmPmojbhZ+lKmoThbjjM6XJlqRPEl6bP23mzHB/TpYiHaq7gObXTiBJ0Z5U7pQ9lss6dnL/qBarHi/xRfg6/jJ/GEc9Z2kRbFytBaeyhzZ3fpb0Txn6Fl6B+OYZnq6IQVAJH4fVE2ibOz3WprsPSHGRHfibLcPOZGlqXflP4QL03vmK5ja6FHLJS/EWWt/dSUnsqhuwrPgvEtsB+dLq0LPpHscHbSTNxIw2a+dG/EFfbzmT1m5Dh5UGH1fToRV0hrnUPJLnKQVdXCXNQrcSe6Jj3mBC9SfDHi4sy9zmkHwgYWwa4oa9AfuwWGPGkpZlW0iqkt8AUl1sHpmZ30Z091f2gsYo10Txq7cPzT30uFNXmcjE4LrZc+kTngqjK00gjaLF2ueDBbOa04R/EVfE62W6fbrTZ5pKj4l9Ay9N1sY+rDZ2Zd4oMWDUvXhS5zNh01E/e7a5aKR6Msg8czi9OzbwQkZEBcEOXL+LS23Sb1PEiZSsN4oco3IlY6n83sq/fz0g14fnonHprulefCnNCdiqsy9ziHpGNZTT7asX17cIf0oWR7R2WqRHPxcMRdij9Ij9k9aJil3dc6OcoflZ4jWjQG+wb42gvjiudLWRY9VPqjebrK/aVnaRz6benTu3KL/ruUT5WCSkizs9Ohf3I6hC4p5YUohl2DDekhI6DYXHoXRkEFNJt7PfSGiDWlnNfmVhspBih+9N9V2qFyPf73tikAenOUG6R3evrp78CV/1e6yvwgs+BEnpXbv6KQ+EyUS+wxexx30pdhGILnVNbgH7btcS9TvbqwhiTBeNe7gX4pRdKw1HjgLv2DPk10hlppu/MW0X9BbZ/d/TtQArv/eXTMbjr+mE4f9NlXr1Ium+69voZe5+pWV4cb20qlUqlUKpVKpVKpVCqVSqVSqVQqlUqlUqlUKpVKpVKpVCqVSqVSqVQqlUqlUqlUKpVKpVKpVCqVSqVSqVQqlUqlUqlUKpVKpVKpVCqVyuH5f0X6aWi3TTCrAAAAAElFTkSuQmCC";
+const F1_LOGO = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAL8AAAAkCAYAAADYS+uGAAAGTUlEQVR42u2ce4hVVRTGf3scb4Y2IqaSrw35ClGjNMvRAkV6UvR2Mh8zauUr0UlNmpRCjdRMyKGcJhvHd0FBhkKiWBKaJkURaWY61wflo6awyLYzY3/sNXUYBp3rvWefc67ng8sMc++ctfj2d/dea+/vHEWMRpFMkAcoIEd+xkgT2vBbMkFHoE4bfmnAdzugxgHXtUAu0Co3ywXcHegsry7AdUBboA3QGmgJtACuBhJCSq4I3iv6WPzp4QJQl0xwDXAEKAIr/mSCu4B3gA6A8ZnrGhnzZkCJyjKh3wIMAfoD3UXoMcKDz4AJ2nBIxmwh8ILjHGqBUdqwUUVc8P2AR4EHgBtjbYUas7VhiWeiWgvcGsCXb5Q2HI/scp5MUAhMAgbGmgo9DgKjtWGvjN1IYBXQ3HEe87RhvvcPKmKiLwaKgU6xpiKBFdowyTN+5cAExzmcBJ7Qhh0N31AREf1YYGEs+sjgL2CsNnwg4zcAWA/0cJzHh9JjVDf2pgq56AcAbwCDYj1FBtuA8dpwVMZwKrA8gDymaMObF/uACrHwFwOzYi1FCrO04TXPvn0Z8JDjHA4ABdrwzaU+qEIo+tuASqBnrKXI4EfsLkp9UztMypwOjvN4SxsmN/XDOSET/lxgdyz8yDW1PT3Cnwdsdyz8f4ARqQg/NDN/MoEG1gC3x1qKbFOrgdXAHY7z2AU8qQ1Vqf5jTgiE/zjwQyz8SGE70Nsj/IeB7wMQ/nxtGHw5wg985k8meBt4KtZSZFALzKlvamUMlwNTHedxSmb7belcRAUk+puAjQHW9lXAIeAwcAJ7EHIGOCuvc8B5rNGqDmuIQn7nCjOkXcAawXKBP7XhpIxhX2lq+zjO6SPsVuqv6V5IBSD86cCyAMS+WZbrfdpwLJ7E0xrDCUB5AKGf1YbSTF1MOSSsHVAB3OeQrE1AmTZsaZBLR1l1egFdsVbndkAe0Aprc27hsTc3E66uFGvzeaztuxqYqA2bhbfWwAqgAPf+oAJt+DqTF1WOhH+3LJFtHJG1WZqhPZ4chgKPAEOB3vH8fUn8LILbKfzlS6naxXEe5drwtB8XVg6EvwiY7bC8maYNH3viFwEzgL6xnpuMVdpQ5OHweeBVxzkYoFAbNvgVQPko+h7AOuwNJi6wTBuKPfGHA0uBfrGWU0KRNqwSDjuJ/Xi44xy+wO7mHPYziPLRb1/hiKjjwJh6y6rce7sE/FkqsxjfSpmzX3i8H3vDSZ7jPBZqw4suAikfhL8GGOWIqHVY994fEnuIDJiOtZwSlmvDNM8YLgFmOs7hjMz2W10FVBkU/SBpiLo6yLsGu9e72hO/BFgQ6zglnBNDWv1JbS+ZUPo7zmMT1nd/2mVQlSHhuxTeLilzfgq4Lo06dmK9OVXC4xgpVV1bXoq1cX7uk774kwk6Y81MQx3l+7I2vOSJf4+sNnmxllPCAm2Y6+GxAih0nMNh6TG+DIoElYbwH5T6uqWDPI8BI7Xh84C2ULMFp6XM2SocDpQyp7vjPN7VhvFBk6EuU/ilwBRHOa7RhjGe2N2wB2bxkxtI+eBvvMebMwN4Hfcnx+O0YW0YCFGX8ZycDbg5Ia2RmnS9J36B+P5zYy2nhJnasFQ47ACsxK3NBGAvdjfnUFhIUSkIfwpkzlTUhGasyHvIkUxQhpu9+2PAd1KTnsK6PP+WL2Mt1uVIRByZVwFfacM+4fBOKXOudZzLIm2YEzaCVBNE3xbr4HN1I/Jcbf7fOZLV5j3gBp/jlgMrvX4gssuJuQAocRz2d2lqPwkjJ+oShA2TMqe9i/GRpnaXJ/4zWBehn9ghB2X7s1T03bA7cvmOQ2+R1ftUWLlRFyFtPrg5ZgYqtGGcJ3ZrmYkf8znuc9o4b/pcCn+ECD8RVI8RZqhGCLtemsp8R3fdF2rDRk/8fOB9/H06W5Usx3uyWPhlAfibjgive6PAkWpkpqiURslvfIrdzTnqiT8Ta0rzE5XaOD/QcSn6PlKqur69cK02jI4SV8qz/VWKfdy3C5RowysN6tJKYDD+3nw9zusHykLhzwIWOw5bJ7xWRo0vlUzQXgi7F/4zFuWQ2S29C9i9+WpghjbsblBmlQI3Y7cWm2XQcFcf9wQwWRsOZLHwp2NPvM9KOZnr8zZqc6ydfKI2HIwiZ/8CdSXXyUyToJEAAAAASUVORK5CYII=";
 
 // Driver photos and team logos are static files in public/img/ (they were base64 in
 // this file — ~84 KB of the bundle every phone had to parse before first paint).
 const IMG=import.meta.env.BASE_URL+"img/";
+// ?season=2026 opens an archived season (scripts/archive-season.mjs); every data
+// file then comes from public/archive/{season}/
+const ARCHIVE=typeof location==="undefined"?null:/^\d{4}$/.exec(new URLSearchParams(location.search).get("season")||"")?.[0]||null;
+const DATA_BASE=import.meta.env.BASE_URL+(ARCHIVE?`archive/${ARCHIVE}/`:"");
+// What a season's results can't say, by season; a new one starts with none
+const SEASON_FACTS={2026:{calendar:"Bahrain moved to Sepang, Saudi Arabia postponed",facts:[
+  {l:"New Regulations",v:"Active aero, 50/50 ICE/ERS split, new chassis"},{l:"New Teams",v:"Cadillac (11th team), Audi (ex-Sauber)"},
+  {l:"New Engine Suppliers",v:"Audi, Honda (Aston Martin), Ford (Red Bull)"},{l:"Defending Champions",v:"Norris (WDC) · McLaren (WCC)"},{l:"Youngest Pole",v:"Antonelli — 19y 201d (China)"}]}};
+// Charts are drawn in real pixels: W is the width the SVG is given, so text and
+// dots keep their shape (a fixed 800-unit drawing was stretched to fit instead)
+function useWidth(initial=800){
+  const[w,setW]=useState(initial);const ro=useRef(null);
+  const ref=useCallback(el=>{
+    ro.current?.disconnect();if(!el)return;
+    const m=()=>{const v=Math.round(el.getBoundingClientRect().width);if(v>0)setW(v);};m();
+    ro.current=new ResizeObserver(m);ro.current.observe(el);
+  },[]);
+  return[ref,w];
+}
 const DRIVER_IMAGES = {
   "George Russell": IMG+"drivers/george-russell.png",
   "Kimi Antonelli": IMG+"drivers/kimi-antonelli.png",
@@ -235,7 +254,7 @@ function DH({name,size=32,headshots}){const[tryLevel,setTryLevel]=useState(0);
     return (<div style={{width:size,height:size,borderRadius:"50%",background:`${alpha(tc,0x22)}`,border:`2px solid ${alpha(tc,0x66)}`,display:"flex",alignItems:"center",justifyContent:"center",fontSize:size*0.32,fontWeight:800,color:tc,flexShrink:0,letterSpacing:0.5}}>{acr}</div>);
   }
   return (<img src={u} alt={name} width={size} height={size} loading="lazy" decoding="async" onError={()=>setTryLevel(prev=>prev+1)} style={{width:size,height:size,borderRadius:"50%",objectFit:"cover",objectPosition:"top center",flexShrink:0,background:"var(--w05)"}}/>);}
-function TL({team,size=20}){const[e,sE]=useState(false);const u=TEAM_LOGOS[team];if(!u||e)return null;const isData=u.startsWith("data:");return (<img src={u} alt={team} {...(isData?{}:{referrerPolicy:"no-referrer",crossOrigin:"anonymous"})} width={size} height={size} loading="lazy" decoding="async" onError={()=>sE(true)} style={{width:size,height:size,objectFit:"contain",flexShrink:0,...(team==="Cadillac"?{filter:"invert(1) brightness(1.15)"}:{})}}/>);}
+function TL({team,size=20}){const[e,sE]=useState(false);const u=TEAM_LOGOS[team];if(!u||e)return null;const isData=u.startsWith("data:");return (<img src={u} alt={team} {...(isData?{}:{referrerPolicy:"no-referrer",crossOrigin:"anonymous"})} width={size} height={size} loading="lazy" decoding="async" onError={()=>sE(true)} style={{width:size,height:size,objectFit:"contain",flexShrink:0}}/>);}
 
 // Inline SVG circuit outline. Sourced from bacinger/f1-circuits via fetch-tracks.mjs.
 // Caller controls the container size — SVG scales to fit while preserving aspect.
@@ -380,7 +399,7 @@ function SheetStatus({title,detail,onRetry,children}){
 }
 function SC({label,value,sub,accent,icon}){return (<div style={{background:"var(--w03)",border:"1px solid var(--w06)",borderRadius:2,padding:"14px 16px",flex:1,minWidth:130}}><div className="sc-label" style={{fontSize:11,textTransform:"uppercase",letterSpacing:1.5,color:"var(--w40)",marginBottom:8,fontFamily:"var(--font-ui)"}}>{label}</div><div style={{display:"flex",alignItems:"center",gap:8}}>{icon}{" "}<span style={{fontSize:22,fontWeight:700,color:accent||"var(--fg)",lineHeight:1,fontFamily:"var(--font-ui)"}}>{value}</span></div>{sub&&<div style={{fontSize:11,color:"var(--w50)",marginTop:6,fontFamily:"var(--font-ui)"}}>{sub}</div>}</div>);}
 
-function SB({status}){const m={done:{bg:"rgba(27,127,75,0.12)",c:"var(--green)",t:"COMPLETED"},next:{bg:"rgba(214,40,40,0.15)",c:"var(--red)",t:"NEXT RACE"},postponed:{bg:"rgba(183,121,31,0.12)",c:"var(--amber)",t:"POSTPONED"},upcoming:{bg:"var(--w05)",c:"var(--w40)",t:"UPCOMING"}};const s=m[status]||m.upcoming;return (<span style={{fontSize:10,fontWeight:700,letterSpacing:1,padding:"3px 8px",borderRadius:2,background:s.bg,color:s.c}}>{s.t}</span>);}
+function SB({status}){const m={done:{bg:"rgba(27,127,75,0.12)",c:"var(--green)",t:"COMPLETED"},next:{bg:"rgba(214,40,40,0.15)",c:"var(--red)",t:"NEXT RACE"},postponed:{bg:"rgba(183,121,31,0.12)",c:"var(--amber)",t:"POSTPONED"},upcoming:{bg:"var(--w05)",c:"var(--w40)",t:"UPCOMING"}};const s=m[status]||m.upcoming;return (<span style={{fontSize:11,fontWeight:700,letterSpacing:1,padding:"3px 8px",borderRadius:2,background:s.bg,color:s.c}}>{s.t}</span>);}
 
 // ── The timekeeper's lap chart ──────────────────────────────────────────────
 // One column per lap, one row per position. Each car's line is inked in its
@@ -405,8 +424,8 @@ const LapChart=memo(function LapChart({session,lap,setLap,outNums}){
   const n=Math.max(drivers.length,20);
   // Compact (phone) keeps the same 1000-unit width but taller rows and larger type,
   // so the whole race fits the screen and the scrubber hand stays over its lap.
-  const W=1000,ML=compact?58:40,MR=compact?86:56,MT=compact?30:16,MB=compact?14:8,rowH=compact?46:23;
-  const fs=compact?24:12,fsLap=compact?21:10.5,sw=compact?2.6:1.4,swW=compact?4:2.2,pr=compact?5:2.6;
+  const W=1000,ML=compact?58:40,MR=compact?112:66,MT=compact?40:20,MB=compact?14:8,rowH=compact?46:23;
+  const fs=compact?33:16,fsLap=compact?30:15,sw=compact?2.6:1.4,swW=compact?4:2.2,pr=compact?5:2.6;
   const H=MT+MB+n*rowH;
   // x/y change with the phone layout — the memo below must rebuild the lines when
   // `compact` flips after mount, or phones draw desktop-spaced lines under phone rows.
@@ -425,8 +444,15 @@ const LapChart=memo(function LapChart({session,lap,setLap,outNums}){
       const pits=pitLaps.map(l=>{const q=pts.find(z=>z.l===l);return q?{x:x(q.l),y:y(q.p)}:null;}).filter(Boolean);
       return {d,dstr,pits,len:pts.length};
     }).filter(Boolean);
+    // Names at the flag, one row each: a lapped car's last recorded position is a lap
+    // or two old, so two cars could claim a row and print over each other. A car that
+    // retired is named where its line stops, unless that runs into the column.
+    const atFlag=f=>!outNums?.has(String(f.d.number))||x(f.l)>W-MR-fs*3;
+    const column=finals.filter(atFlag).sort((a,b)=>a.p-b.p||b.l-a.l);
+    column.forEach((f,i)=>{f.row=Math.max(f.p,i?column[i-1].row+1:1);});
+    for(let i=column.length-1,cap=n;i>=0;i--){column[i].row=Math.min(column[i].row,cap);cap=column[i].row-1;}
     return {paths,winner,finals,starts};
-  },[drivers,total,x,y]);
+  },[drivers,total,x,y,outNums,n,MR,fs]);
   const yellow=new Set(session.yellowFlagLaps||[]);
   const periods=session.raceControlPeriods||[];
   const cur=Math.max(1,Math.min(total,lap));
@@ -445,7 +471,7 @@ const LapChart=memo(function LapChart({session,lap,setLap,outNums}){
         {/* rules: rows + every 5th lap */}
         {Array.from({length:n+1},(_,i)=><line key={"r"+i} x1={ML-4} x2={W-MR+4} y1={MT+i*rowH} y2={MT+i*rowH} stroke={i%5===0?"var(--rule)":"var(--rule-faint)"} strokeWidth={i%5===0?0.8:0.5}/>)}
         {/* every 5th lap, plus the first and last; a 5th lap within 2 of the end gives way, or its label runs into the final one ("7071") */}
-        {Array.from({length:total},(_,i)=>i+1).filter(l=>l===1||l===total||(l%5===0&&total-l>2)).map(l=><g key={"c"+l}><line x1={x(l)} x2={x(l)} y1={MT-2} y2={H-MB} stroke={l%10===0||l===1||l===total?"var(--rule)":"var(--rule-faint)"} strokeWidth={0.6}/><text x={x(l)} y={MT-6} textAnchor="middle" className="lc-lap" style={{fontSize:fsLap}}>{l}</text></g>)}
+        {Array.from({length:total},(_,i)=>i+1).filter(l=>l===1||l===total||(l%(compact?10:5)===0&&total-l>(compact?4:2))).map(l=><g key={"c"+l}><line x1={x(l)} x2={x(l)} y1={MT-2} y2={H-MB} stroke={l%10===0||l===1||l===total?"var(--rule)":"var(--rule-faint)"} strokeWidth={0.6}/><text x={x(l)} y={MT-6} textAnchor="middle" className="lc-lap" style={{fontSize:fsLap}}>{l}</text></g>)}
         {/* car lines */}
         {paths.map(({d,dstr,pits})=>{const col=inkify(d.teamColour||"var(--ink-4)");const isW=d.number===winner;return(
           <g key={d.number} className={`${isW?"leader ":""}${focus===d.number?"focus":""}`} onPointerEnter={()=>setFocus(d.number)} onPointerLeave={()=>setFocus(null)}>
@@ -454,7 +480,7 @@ const LapChart=memo(function LapChart({session,lap,setLap,outNums}){
           </g>);})}
         {/* start + finish numerals */}
         {starts.map(({d,p})=><text key={"s"+d.number} x={ML-8} y={y(p)+fs*0.35} textAnchor="end" className="lc-num" style={{fontSize:fs}} fill={inkify(d.teamColour||"var(--ink-4)")}>{d.number}</text>)}
-        {finals.map(({d,p,l})=>{const ended=l<total-1;const retired=!!outNums?.has(String(d.number));return <text key={"f"+d.number} x={ended?x(l)+7:W-MR+8} y={y(p)+fs*0.35} className="lc-num" fill={d.number===winner?"var(--red)":inkify(d.teamColour||"var(--ink-4)")} opacity={retired?0.75:1} style={{fontSize:retired?fs*0.85:fs,fontStyle:retired?"italic":"normal"}}>{retired?`${d.acronym} ×`:d.acronym}</text>;})}
+        {finals.map(({d,p,l,row})=>{const ended=row==null;const retired=!!outNums?.has(String(d.number));return <text key={"f"+d.number} x={ended?x(l)+7:W-MR+8} y={y(row??p)+fs*0.35} className="lc-num" fill={d.number===winner?"var(--red)":inkify(d.teamColour||"var(--ink-4)")} opacity={retired?0.75:1} style={{fontSize:retired?fs*0.85:fs,fontStyle:retired?"italic":"normal"}}>{retired?`${d.acronym} ×`:d.acronym}</text>;})}
         {/* lap cursor */}
         <line className="lc-cursor" x1={x(cur)} x2={x(cur)} y1={0} y2={H} style={{strokeWidth:compact?2.5:1.25}}/>
         <text x={x(cur)} y={H+fs*0.9} textAnchor="middle" className="lc-num" fill="var(--red)" style={{fontSize:fs*0.85}}>L{cur}</text>
@@ -559,8 +585,8 @@ const SectorEnrichment=memo(function SectorEnrichment({sess,isExact,sessLabel,ta
   return(
     <div style={{background:"var(--w02)",border:"1px solid var(--w06)",borderRadius:2,padding:16,marginBottom:12}}>
       <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12,flexWrap:"wrap",gap:8}}>
-        <div style={{fontSize:11,textTransform:"uppercase",letterSpacing:1.5,color:"var(--w40)"}}>{sessLabel} · {showAll?`All ${sess.drivers.length}`:"Top 5"} <span style={{fontSize:9,opacity:0.6,letterSpacing:0}}>(via OpenF1){!isExact?` · ${targetSession} data unavailable`:""}</span></div>
-        <div style={{display:"flex",gap:12,fontSize:10,color:"var(--w30)"}}>
+        <div style={{fontSize:11,textTransform:"uppercase",letterSpacing:1.5,color:"var(--w40)"}}>{sessLabel} · {showAll?`All ${sess.drivers.length}`:"Top 5"} <span style={{fontSize:11,opacity:0.6,letterSpacing:0}}>(via OpenF1){!isExact?` · ${targetSession} data unavailable`:""}</span></div>
+        <div style={{display:"flex",gap:12,fontSize:11,color:"var(--w30)"}}>
           <span>I1: {sb.topI1Speed||"—"} km/h</span>
           <span>I2: {sb.topI2Speed||"—"} km/h</span>
           <span>ST: {sb.topSTSpeed||"—"} km/h</span>
@@ -568,7 +594,7 @@ const SectorEnrichment=memo(function SectorEnrichment({sess,isExact,sessLabel,ta
       </div>
       <div style={{overflowX:"auto",WebkitOverflowScrolling:"touch"}}><table style={{width:"100%",borderCollapse:"collapse",minWidth:600,fontSize:12}}>
         <thead><tr style={{borderBottom:"1px solid var(--w06)"}}>
-          {["","Driver","Best S1","Best S2","Best S3","Theo. Best","Top Speed"].map(h=><th key={h} style={{textAlign:h==="Driver"?"left":"right",padding:"5px 8px",fontSize:9,textTransform:"uppercase",letterSpacing:.8,color:"var(--w30)",fontWeight:500}}>{h}</th>)}
+          {["","Driver","Best S1","Best S2","Best S3","Theo. Best","Top Speed"].map(h=><th key={h} style={{textAlign:h==="Driver"?"left":"right",padding:"5px 8px",fontSize:11,textTransform:"uppercase",letterSpacing:.8,color:"var(--w30)",fontWeight:500}}>{h}</th>)}
         </tr></thead>
         <tbody>{shown.map((d,i)=>{
           const isFS1=d.bestS1&&sb.fastestS1&&Math.abs(d.bestS1-sb.fastestS1)<0.001;
@@ -577,7 +603,7 @@ const SectorEnrichment=memo(function SectorEnrichment({sess,isExact,sessLabel,ta
           return(
           <tr key={i} style={{borderBottom:"1px solid var(--w03)"}}>
             <td style={{padding:"5px 8px",width:20,fontSize:11,fontWeight:700,color:i<3?"var(--fg)":"var(--w35)"}}>{i+1}</td>
-            <td style={{padding:"5px 8px"}}><div style={{display:"flex",alignItems:"center",gap:6}}><div style={{width:3,height:14,borderRadius:1,background:inkify(d.teamColour)||"var(--ink-4)"}}/><span style={{fontWeight:600,fontSize:12}}>{d.acronym}</span><span style={{fontSize:10,color:"var(--w20)",margin:"0 2px"}}>|</span><span style={{fontSize:10,color:"var(--w35)"}}>{normTeam(d.team||"")}</span></div></td>
+            <td style={{padding:"5px 8px"}}><div style={{display:"flex",alignItems:"center",gap:6}}><div style={{width:3,height:14,borderRadius:1,background:inkify(d.teamColour)||"var(--ink-4)"}}/><span style={{fontWeight:600,fontSize:12}}>{d.acronym}</span><span style={{fontSize:11,color:"var(--w20)",margin:"0 2px"}}>|</span><span style={{fontSize:11,color:"var(--w35)"}}>{normTeam(d.team||"")}</span></div></td>
             <td style={{padding:"5px 8px",textAlign:"right",fontVariantNumeric:"tabular-nums",fontFamily:"var(--font-data)",color:isFS1?"var(--purple)":"var(--w60)",fontWeight:isFS1?700:400}}>{fmtS(d.bestS1)}</td>
             <td style={{padding:"5px 8px",textAlign:"right",fontVariantNumeric:"tabular-nums",fontFamily:"var(--font-data)",color:isFS2?"var(--purple)":"var(--w60)",fontWeight:isFS2?700:400}}>{fmtS(d.bestS2)}</td>
             <td style={{padding:"5px 8px",textAlign:"right",fontVariantNumeric:"tabular-nums",fontFamily:"var(--font-data)",color:isFS3?"var(--purple)":"var(--w60)",fontWeight:isFS3?700:400}}>{fmtS(d.bestS3)}</td>
@@ -666,6 +692,7 @@ export default function F1Dashboard({initialRaw=null,renderAt=null}){
   const[quotesShowAll,setQuotesShowAll]=useState(false); // older rounds collapsed by default
   // Lap cursor for the overview lap chart. Deep-linkable: #lap=34 restores it,
   const[progHover,setProgHover]=useState(null);
+  const[progRef,progW]=useWidth();
   const[progHidden,setProgHidden]=useState(()=>new Set());
   const[tracks,setTracks]=useState(null);
   // Per-session driver selection for the Sector Times compare panel.
@@ -699,9 +726,9 @@ export default function F1Dashboard({initialRaw=null,renderAt=null}){
     setOpenf1Status("loading");
     // Falls back to the legacy single-file payload for
     // checkouts whose public/ data predates the split layout.
-    fetch(import.meta.env.BASE_URL + "openf1/index.json")
+    fetch(DATA_BASE + "openf1/index.json")
       .then(r=>r.ok?r.json():null).catch(()=>null)
-      .then(idx=>idx||fetch(import.meta.env.BASE_URL + "openf1-data.json").then(r=>r.ok?r.json():null).catch(()=>null))
+      .then(idx=>idx||fetch(DATA_BASE + "openf1-data.json").then(r=>r.ok?r.json():null).catch(()=>null))
       .then(of1=>{
         if(!of1){setOpenf1Status("failed");return;}
         if(!of1.meetings||of1.meetings.length===0){setOpenf1Status("empty");return;}
@@ -725,7 +752,7 @@ export default function F1Dashboard({initialRaw=null,renderAt=null}){
     // data.json alone gates first paint — the dashboard used to stay on the
     // loading screen until the multi-MB telemetry payload finished downloading.
     // Everything else streams in and populates state when it lands.
-    if(!initialRaw)fetch(import.meta.env.BASE_URL + "data.json")
+    if(!initialRaw)fetch(DATA_BASE + "data.json")
       .then(r=>{if(!r.ok)throw new Error(`HTTP ${r.status}`);return r.json()})
       .then(raw=>{
         const t=transformData(raw);
@@ -735,11 +762,14 @@ export default function F1Dashboard({initialRaw=null,renderAt=null}){
         if(sel.selPitRace)setSelPitRace(sel.selPitRace);
         setLoading(false);
       })
-      .catch(e=>{console.error("Failed to load data:",e);setError(e.message);setLoading(false);});
+      .catch(e=>{
+        // no archive for that season (or it is still the current one): open the current season
+        if(ARCHIVE){location.replace(location.pathname+location.hash);return;}
+        console.error("Failed to load data:",e);setError(e.message);setLoading(false);});
     loadOpenf1Index();
-    fetch(import.meta.env.BASE_URL + "season-stats.json").then(r=>r.ok?r.json():null).catch(()=>null).then(st=>{if(st&&st.drivers)setSeasonStats(st);});
-    fetch(import.meta.env.BASE_URL + "driver-quotes.json").then(r=>r.ok?r.json():null).catch(()=>null).then(dq=>{if(dq&&dq.rounds)setQuotes(dq);});
-    fetch(import.meta.env.BASE_URL + "tracks.json").then(r=>r.ok?r.json():null).catch(()=>null).then(tk=>{if(tk)setTracks(tk);});
+    fetch(DATA_BASE + "season-stats.json").then(r=>r.ok?r.json():null).catch(()=>null).then(st=>{if(st&&st.drivers)setSeasonStats(st);});
+    fetch(DATA_BASE + "driver-quotes.json").then(r=>r.ok?r.json():null).catch(()=>null).then(dq=>{if(dq&&dq.rounds)setQuotes(dq);});
+    fetch(DATA_BASE + "tracks.json").then(r=>r.ok?r.json():null).catch(()=>null).then(tk=>{if(tk)setTracks(tk);});
   },[loadOpenf1Index,initialRaw]);
 
   // Composed view: index metadata with full meeting payloads spliced in as they
@@ -779,7 +809,7 @@ export default function F1Dashboard({initialRaw=null,renderAt=null}){
     for(const key of wanted){
       if(!key||openf1Meetings[key]||tried.has(key))continue;
       tried.add(key); // one attempt per page load — a failed meeting fetch must not retry-loop
-      fetch(`${import.meta.env.BASE_URL}openf1/meetings/${key}.json`)
+      fetch(`${DATA_BASE}openf1/meetings/${key}.json`)
         .then(r=>r.ok?r.json():null).catch(()=>null)
         .then(m=>{
           if(m)setOpenf1Meetings(prev=>prev[key]?prev:{...prev,[key]:m});
@@ -890,8 +920,8 @@ export default function F1Dashboard({initialRaw=null,renderAt=null}){
           </div>
           {(()=>{
             const ageDays=Math.floor((clock-new Date(fetchedAt).getTime())/86400000);
-            const cls=ageDays<4?"":ageDays<10?"amber":"red";
-            const label=ageDays<=0?"data fetched today":ageDays===1?"data fetched yesterday":`data fetched ${ageDays} days ago`;
+            const cls=ARCHIVE||ageDays<4?"":ageDays<10?"amber":"red";
+            const label=ARCHIVE?"archived season":ageDays<=0?"data fetched today":ageDays===1?"data fetched yesterday":`data fetched ${ageDays} days ago`;
             return(
           <div className="stamp fu" style={{animationDelay:"0.1s"}} title={stampFmt(fetchedAt)}>
             <div><b>ROUND {completedRounds} / {totalRounds}</b> completed</div>
@@ -900,6 +930,7 @@ export default function F1Dashboard({initialRaw=null,renderAt=null}){
             {nextRace&&<div>next · <b>{nextRace.nm.replace(" Grand Prix"," GP").toUpperCase()}</b> · {dateFmt(nextRace.dt,nextRace.tt)} · {countdown(nextRace.dt,nextRace.tt)}</div>}
             {(()=>{const pending=sched.filter(r=>r.st==="done"&&!races.some(x=>!x.sprint&&x.r===r.r));return pending.length?<div style={{color:"#F2B8B8"}}>R{pending[0].r} {pending[0].nm.replace(" Grand Prix"," GP")} · results pending next fetch</div>:null;})()}
             <div className="fresh"><i className={cls}/>{label} · Jolpica · OpenF1</div>
+            {(ARCHIVE||data.archivedSeasons.length>0)&&<nav className="seasons" aria-label="Other seasons">{ARCHIVE&&<a href={import.meta.env.BASE_URL}>current season</a>}{data.archivedSeasons.map(s=><a key={s.season} href={`?season=${s.season}`} title={s.champion?`Champion: ${s.champion}`:undefined}>{s.season}</a>)}</nav>}
           </div>);})()}
         </div>
       </header>
@@ -990,23 +1021,6 @@ export default function F1Dashboard({initialRaw=null,renderAt=null}){
                     <span><i>winners</i><b>{String(new Set(races.filter(r=>!r.sprint&&r.w).map(r=>r.w)).size)}<em>/{races.filter(r=>!r.sprint).length}</em></b></span>
                   </div>
                               </div>
-                </div>
-                <div>
-                  <h2 className="sheet-h" style={{fontSize:30}}>Standings</h2>
-                  <p className="sheet-sub">Drivers · after round {completedRounds}{clinch&&leader?` · ${leader.n.split(" ").pop()} is ${season} champion, clinched at R${clinch.round}`:leader&&DS[1]?` · ${leader.n.split(" ").pop()} leads by ${leader.pts-DS[1].pts}`:""}{leader&&leader.wins?` · ${leader.wins} win${leader.wins>1?"s":""}`:""}</p>
-                  <ol className="billing" style={{marginTop:12}}>
-                    {DS.map((d,i)=>{const tier=i===0?"t1":i<3?"t2":i<6?"t3":i<10?"t4":"t5";return(
-                      <li key={d.n} className={tier}>
-                        <span className="rk">{d.p}</span>
-                        <span className="nm"><em style={{background:TC[d.t]||"var(--ink-4)"}}/>{d.n.split(" ").pop()}{tier!=="t5"&&<small>{d.t}</small>}{i===0&&clinch&&<b className="champ">{season} champion</b>}</span>
-                        <span className="pt">{d.pts}{d.d!=="—"&&<small>{d.d}</small>}</span>
-                      </li>);})}
-                  </ol>
-                </div>
-              </div>
-              );
-            })()}
-            
             {(()=>{
               const lastRaceFull=races.filter(r=>!r.sprint).slice(-1)[0];
               if(!lastRaceFull||!lastRaceFull.pod||lastRaceFull.pod.length<3)return null;
@@ -1038,6 +1052,23 @@ export default function F1Dashboard({initialRaw=null,renderAt=null}){
                 </div>
               );
             })()}
+                </div>
+                <div>
+                  <h2 className="sheet-h" style={{fontSize:30}}>Standings</h2>
+                  <p className="sheet-sub">Drivers · after round {completedRounds}{clinch&&leader?` · ${leader.n.split(" ").pop()} is ${season} champion, clinched at R${clinch.round}`:leader&&DS[1]?` · ${leader.n.split(" ").pop()} leads by ${leader.pts-DS[1].pts}`:""}{leader&&leader.wins?` · ${leader.wins} win${leader.wins>1?"s":""}`:""}</p>
+                  <ol className="billing" style={{marginTop:12}}>
+                    {DS.map((d,i)=>{const tier=i===0?"t1":i<3?"t2":i<6?"t3":i<10?"t4":"t5";return(
+                      <li key={d.n} className={tier}>
+                        <span className="rk">{d.p}</span>
+                        <span className="nm"><em style={{background:TC[d.t]||"var(--ink-4)"}}/>{d.n.split(" ").pop()}{tier!=="t5"&&<small>{d.t}</small>}{i===0&&clinch&&<b className="champ">{season} champion</b>}</span>
+                        <span className="pt">{d.pts}{d.d!=="—"&&<small>{d.d}</small>}</span>
+                      </li>);})}
+                  </ol>
+                </div>
+              </div>
+              );
+            })()}
+            
                         <div className="rule-h"/>
             <div className="g2">
               {/* Constructors (none before round 1) */}
@@ -1056,11 +1087,11 @@ export default function F1Dashboard({initialRaw=null,renderAt=null}){
                     <div style={{marginLeft:35,display:"flex",flexDirection:"column",gap:3}}>
                       {c.dr.map((d,di)=>(
                         <div key={di} style={{display:"flex",alignItems:"center",gap:6}}>
-                          <div style={{width:60,fontSize:10,color:"var(--w45)",textAlign:"right"}}>{d.n}</div>
+                          <div style={{width:60,fontSize:11,color:"var(--w45)",textAlign:"right"}}>{d.n}</div>
                           <div style={{flex:1,height:4,background:"var(--w04)",borderRadius:2,overflow:"hidden"}}>
                             <div style={{height:"100%",width:`${d.pts>0?Math.max((d.pts/maxDriverPts)*100,2):0}%`,background:TC[c.t],borderRadius:2,opacity:di===0?1:0.55}}/>
                           </div>
-                          <div style={{width:20,fontSize:10,fontWeight:600,color:"var(--w50)",textAlign:"right"}}>{d.pts}</div>
+                          <div style={{width:20,fontSize:11,fontWeight:600,color:"var(--w50)",textAlign:"right"}}>{d.pts}</div>
                         </div>
                       ))}
                     </div>
@@ -1086,6 +1117,10 @@ export default function F1Dashboard({initialRaw=null,renderAt=null}){
               <h2 className="sheet-h" style={{fontSize:30}}>Season complete</h2>
               <p className="sheet-sub">{season} · {totalRounds} rounds{DS[0]?` · ${DS[0].n} champion on ${DS[0].pts} pts`:""}{CS[0]?` · ${CS[0].t} take the constructors' title`:""}</p>
               <div style={{borderTop:"1px solid var(--rule)",marginTop:12,paddingTop:16}}>
+                {(()=>{const rv=seasonReview({DS,CS,races,qualifying,h2h});if(!rv)return null;
+                  const rows=[...rv.leaders.map(l=>[`Most ${l.label.toLowerCase()}`,l.value,l.names.map(lastName).join(", ")]),...(rv.closestTeammates?[["Closest team-mates",rv.closestTeammates.score,`${lastName(rv.closestTeammates.a)} v ${lastName(rv.closestTeammates.b)}, qualifying`]]:[])];
+                  return <dl className="tally">{rows.map(([k,v,who])=><div key={k}><dt>{k}</dt><dd><b>{v}</b>{who}</dd></div>)}</dl>;})()}
+                <a href={tabHref("Standings")} onClick={e=>{e.preventDefault();setTab("Standings");}} className="head" style={{display:"inline-block",marginRight:24,fontSize:13,color:"var(--red-ink)",fontWeight:700}}>Season in review →</a>
                 <a href={tabHref("Schedule")} onClick={e=>{e.preventDefault();setTab("Schedule");}} className="head" style={{display:"inline-block",fontSize:13,color:"var(--red-ink)",fontWeight:700}}>The full season →</a>
               </div>
             </div>
@@ -1133,9 +1168,10 @@ export default function F1Dashboard({initialRaw=null,renderAt=null}){
           <div className="fu" style={{display:"flex",flexDirection:"column",gap:24}}>
             {/* Title fight — maths, projection and what-if */}
             <TitleFight DS={DS} sched={sched} races={races} CS={CS} clinch={clinch} season={season} qualifying={qualifying} h2h={h2h}/>
+            <OddsHistory forecast={seasonStats?.forecast} clinch={clinch}/>
             {/* Points Progression Chart */}
             {progression&&progression.labels.length>=3&&(()=>{
-              const W=800,H=240,padL=44,padR=24,padT=20,padB=32;
+              const W=progW,H=240,padL=44,padR=24,padT=20,padB=32;
               const plotW=W-padL-padR,plotH=H-padT-padB;
               const n=progression.labels.length;
               // Y-max from ALL series, not just visible ones — keeps the chart from
@@ -1167,17 +1203,17 @@ export default function F1Dashboard({initialRaw=null,renderAt=null}){
                   <div style={{fontSize:15,fontWeight:700,marginBottom:4}}>Points Progression</div>
                   <div style={{fontSize:12,color:"var(--w35)",marginBottom:16}}>Top 6 drivers · cumulative points by round · hover for details, click legend to filter{progression.labels.some(l=>l.endsWith(" S"))&&" · S = sprint weekend (sprint points included in that round's jump)"}</div>
                   <div style={{position:"relative"}}>
-                    <svg role="img" aria-label="Points progression: cumulative points by round for the top six drivers" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" style={{width:"100%",height:240,display:"block",touchAction:"pan-y"}} onPointerMove={onMove} onPointerLeave={()=>setProgHover(null)}>
+                    <svg role="img" ref={progRef} aria-label="Points progression: cumulative points by round for the top six drivers" viewBox={`0 0 ${W} ${H}`} style={{width:"100%",height:H,display:"block",touchAction:"pan-y"}} onPointerMove={onMove} onPointerLeave={()=>setProgHover(null)}>
                       {/* Y gridlines + labels */}
                       {yTicks.map(t=>(
                         <g key={t}>
                           <line x1={padL} x2={W-padR} y1={yOf(t)} y2={yOf(t)} stroke="var(--w06)" strokeWidth={1}/>
-                          <text x={padL-8} y={yOf(t)+4} textAnchor="end" fill="var(--w40)" fontSize="10" fontFamily="var(--font-ui)">{t}</text>
+                          <text x={padL-8} y={yOf(t)+4} textAnchor="end" fill="var(--w40)" fontSize="11" fontFamily="var(--font-ui)">{t}</text>
                         </g>
                       ))}
                       {/* X labels */}
-                      {progression.labels.map((label,i)=>(
-                        <text key={i} x={xOf(i)} y={H-padB+18} textAnchor="middle" fill={hoverIdx===i?"var(--fg)":"var(--w45)"} fontWeight={hoverIdx===i?600:400} fontSize="10" fontFamily="var(--font-ui)">{label}</text>
+                      {progression.labels.map((label,i)=>i%Math.ceil((n*34)/plotW)!==0?null:(
+                        <text key={i} x={xOf(i)} y={H-padB+18} textAnchor="middle" fill={hoverIdx===i?"var(--fg)":"var(--w45)"} fontWeight={hoverIdx===i?600:400} fontSize="11" fontFamily="var(--font-ui)">{label}</text>
                       ))}
                       {/* Hover vertical line */}
                       {hoverIdx!==null&&hoverIdx>0&&(
@@ -1216,7 +1252,7 @@ export default function F1Dashboard({initialRaw=null,renderAt=null}){
                       const placeRight=leftPct<60;
                       return(
                         <div style={{position:"absolute",top:8,[placeRight?"left":"right"]:`${placeRight?leftPct+1.5:100-leftPct+1.5}%`,background:"var(--panel-2)",border:"1px solid var(--rule)",borderRadius:2,padding:"10px 12px",pointerEvents:"none",minWidth:200,boxShadow:"0 6px 18px -4px rgba(0,0,0,0.35)"}}>
-                          <div style={{fontSize:9,textTransform:"uppercase",letterSpacing:1.5,color:"var(--w40)",fontWeight:600,marginBottom:2}}>{progression.labels[hoverIdx]}</div>
+                          <div style={{fontSize:11,textTransform:"uppercase",letterSpacing:1.5,color:"var(--w40)",fontWeight:600,marginBottom:2}}>{progression.labels[hoverIdx]}</div>
                           <div style={{fontSize:12,fontWeight:700,marginBottom:10}}>{progression.raceNames[hoverIdx]}</div>
                           {rows.map(r=>(
                             <div key={r.name} style={{display:"flex",alignItems:"center",gap:8,marginBottom:4,fontSize:11}}>
@@ -1263,7 +1299,7 @@ export default function F1Dashboard({initialRaw=null,renderAt=null}){
                     <div style={{width:3,height:20,borderRadius:2,background:TC[d.t],margin:"0 8px",opacity:.8}}/>
                     <div style={{flex:1,minWidth:0}}>
                       <div style={{fontSize:13,fontWeight:600,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{d.n}</div>
-                      <div style={{fontSize:10,color:"var(--w35)",marginTop:1}}>{d.t}</div>
+                      <div style={{fontSize:11,color:"var(--w35)",marginTop:1}}>{d.t}</div>
                     </div>
                     <div className="num" style={{width:36,textAlign:"center",fontSize:11,color:"var(--ink-2)",fontWeight:700}} title={d.wins>0?`${d.wins} win${d.wins>1?"s":""}`:""}>{d.wins>0?`${d.wins}W`:""}</div>
                     <div className={d.mv!==0?"pulse-once":""} style={{width:40,textAlign:"center",fontSize:11,fontWeight:600,color:d.mv>0?"var(--green)":d.mv<0?"var(--red)":"var(--w15)",display:"inline-block"}}>{d.mv>0?`▲${d.mv}`:d.mv<0?`▼${Math.abs(d.mv)}`:"—"}</div>
@@ -1350,7 +1386,7 @@ export default function F1Dashboard({initialRaw=null,renderAt=null}){
                   <div>
                     <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:6}}>
                       <span style={{background:"var(--red)",color:"var(--fg)",fontSize:11,fontWeight:700,padding:"3px 10px",borderRadius:2}}>R{race.r}</span>
-                      {race.sprint&&<span style={{fontSize:9,fontWeight:700,letterSpacing:.5,padding:"2px 6px",borderRadius:2,background:"rgba(214,40,40,0.15)",color:"var(--red-ink)"}}>SPRINT</span>}
+                      {race.sprint&&<span style={{fontSize:11,fontWeight:700,letterSpacing:.5,padding:"2px 6px",borderRadius:2,background:"rgba(214,40,40,0.15)",color:"var(--red-ink)"}}>SPRINT</span>}
                       <span style={{fontSize:20,fontWeight:700}}>{race.nm}</span>
                     </div>
                     <div style={{fontSize:12,color:"var(--w40)"}}>{race.ci} · {dateFmt(race.dt,race.tt)}, {season}</div>
@@ -1430,7 +1466,7 @@ export default function F1Dashboard({initialRaw=null,renderAt=null}){
                   <div style={{background:"var(--w02)",border:"1px solid var(--w06)",borderRadius:2,overflow:"hidden",marginTop:4}}>
                     <div style={{overflowX:"auto",WebkitOverflowScrolling:"touch"}}><table style={{width:"100%",borderCollapse:"collapse",minWidth:600,fontSize:13}}>
                       <thead><tr style={{borderBottom:"1px solid var(--w08)"}}>
-                        {heads.map(h=><th key={h} style={{textAlign:"left",padding:"8px 10px",fontSize:10,textTransform:"uppercase",letterSpacing:1,color:"var(--w30)",fontWeight:500}}>{h}</th>)}
+                        {heads.map(h=><th key={h} style={{textAlign:"left",padding:"8px 10px",fontSize:11,textTransform:"uppercase",letterSpacing:1,color:"var(--w30)",fontWeight:500}}>{h}</th>)}
                       </tr></thead>
                       <tbody>
                         {race.full.map((r,i)=>{
@@ -1465,7 +1501,7 @@ export default function F1Dashboard({initialRaw=null,renderAt=null}){
             <div style={{background:"var(--w02)",border:"1px solid var(--w06)",borderRadius:2,padding:20}}>
               <div style={{fontSize:13,textTransform:"uppercase",letterSpacing:1.5,color:"var(--w40)",marginBottom:16}}>{season} Season Key Facts</div>
               <div className="g3">
-                {[...(clinch&&DS[0]?[{l:`${season} Champion`,v:(()=>{const a=championAge(DS[0],clinch,races);return `${DS[0].n} — clinched at R${clinch.round} ${clinch.name.replace(" Grand Prix","")}${a?`, aged ${a.label}${a.youngest?" (youngest ever)":""}`:""}`;})()}]:[]),{l:"New Regulations",v:"Active aero, 50/50 ICE/ERS split, new chassis"},{l:"New Teams",v:"Cadillac (11th team), Audi (ex-Sauber)"},{l:"New Engine Suppliers",v:"Audi, Honda (Aston Martin), Ford (Red Bull)"},{l:"Calendar",v:`${totalRounds} rounds · Bahrain moved to Sepang, Saudi Arabia postponed`},{l:"Defending Champions",v:"Norris (WDC) · McLaren (WCC)"},{l:"Youngest Pole",v:"Antonelli — 19y 201d (China)"}].map((f,i)=>(
+                {[...(clinch&&DS[0]?[{l:`${season} Champion`,v:(()=>{const a=championAge(DS[0],clinch,races);return `${DS[0].n} — clinched at R${clinch.round} ${clinch.name.replace(" Grand Prix","")}${a?`, aged ${a.label}${a.youngest?" (youngest ever)":""}`:""}`;})()}]:[]),{l:"Calendar",v:`${totalRounds} rounds · ${sched.filter(s=>s.sprint).length} sprint weekends${SEASON_FACTS[season]?.calendar?` · ${SEASON_FACTS[season].calendar}`:""}`},...(SEASON_FACTS[season]?.facts||[])].map((f,i)=>(
                   <div key={i} style={{padding:14,background:"var(--w02)",borderRadius:2}}>
                     <div style={{fontSize:11,color:"var(--w40)",textTransform:"uppercase",letterSpacing:.5,marginBottom:4}}>{f.l}</div>
                     <div style={{fontSize:13,color:"var(--w75)",lineHeight:1.4}}>{f.v}</div>
@@ -1564,16 +1600,16 @@ export default function F1Dashboard({initialRaw=null,renderAt=null}){
                           const time=[sb.fastestS1,sb.fastestS2,sb.fastestS3][i];
                           return(
                             <div key={idx} style={{display:"flex",alignItems:"center",gap:12,padding:"10px 12px",borderRadius:2,background:"var(--w02)",border:`1px solid ${sColors[i]}30`}}>
-                              <div style={{fontSize:10,fontWeight:700,letterSpacing:1,padding:"4px 8px",borderRadius:2,background:`${sColors[i]}22`,color:sColors[i],minWidth:32,textAlign:"center"}}>S{idx}</div>
+                              <div style={{fontSize:11,fontWeight:700,letterSpacing:1,padding:"4px 8px",borderRadius:2,background:`${sColors[i]}22`,color:sColors[i],minWidth:32,textAlign:"center"}}>S{idx}</div>
                               <div style={{flex:1,minWidth:0}}>
                                 <div style={{fontSize:13,fontWeight:600,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{d?.name||"—"}</div>
-                                <div style={{fontSize:10,color:"var(--w40)",marginTop:1}}>{d?normTeam(d.team||""):""}</div>
+                                <div style={{fontSize:11,color:"var(--w40)",marginTop:1}}>{d?normTeam(d.team||""):""}</div>
                               </div>
                               <div style={{fontSize:13,fontWeight:700,fontVariantNumeric:"tabular-nums",fontFamily:"var(--font-data)",color:sColors[i]}}>{fmtS(time)}s</div>
                             </div>
                           );
                         })}
-                        <div style={{fontSize:10,color:"var(--w30)",marginTop:4,fontStyle:"italic"}}>Sectors split by track length, not official timing-line positions</div>
+                        <div style={{fontSize:11,color:"var(--w30)",marginTop:4,fontStyle:"italic"}}>Sectors split by track length, not official timing-line positions</div>
                       </div>
                     </div>
                   </div>
@@ -1647,9 +1683,9 @@ export default function F1Dashboard({initialRaw=null,renderAt=null}){
                     {/* Compare grid */}
                     <div className="compare-grid-wrap">
                     <div className="compare-grid" style={{display:"grid",gridTemplateColumns:"minmax(110px,140px) repeat(3, 1fr)",gap:"10px 16px",alignItems:"center"}}>
-                      <div style={{fontSize:10,textTransform:"uppercase",letterSpacing:1,color:"var(--w30)",fontWeight:600}}>Driver</div>
+                      <div style={{fontSize:11,textTransform:"uppercase",letterSpacing:1,color:"var(--w30)",fontWeight:600}}>Driver</div>
                       {["Sector 1","Sector 2","Sector 3"].map(h=>(
-                        <div key={h} style={{fontSize:10,textTransform:"uppercase",letterSpacing:1,color:"var(--w30)",fontWeight:600}}>{h}</div>
+                        <div key={h} style={{fontSize:11,textTransform:"uppercase",letterSpacing:1,color:"var(--w30)",fontWeight:600}}>{h}</div>
                       ))}
                       {selectedDrivers.map(d=>{
                         const tc=inkify(d.teamColour)||"var(--fg)";
@@ -1659,7 +1695,7 @@ export default function F1Dashboard({initialRaw=null,renderAt=null}){
                               <div style={{width:3,height:24,background:tc,borderRadius:1.5,flexShrink:0}}/>
                               <div style={{minWidth:0}}>
                                 <div style={{fontSize:13,fontWeight:700,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{d.acronym}</div>
-                                <div style={{fontSize:10,color:"var(--w40)",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{normTeam(d.team||"")}</div>
+                                <div style={{fontSize:11,color:"var(--w40)",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{normTeam(d.team||"")}</div>
                               </div>
                             </div>
                             {[1,2,3].map(si=>{
@@ -1676,7 +1712,7 @@ export default function F1Dashboard({initialRaw=null,renderAt=null}){
                                   </div>
                                   <div style={{minWidth:78,textAlign:"right"}}>
                                     <div style={{fontSize:12,fontWeight:700,fontVariantNumeric:"tabular-nums",fontFamily:"var(--font-data)",color:isFastest?"var(--purple)":"var(--fg)"}}>{time?time.toFixed(3):"—"}</div>
-                                    <div style={{fontSize:9,color:isFastest?"var(--purple)":"var(--w40)",fontVariantNumeric:"tabular-nums",fontFamily:"var(--font-data)",marginTop:1}}>{isFastest?"FASTEST":delta>0?`+${delta.toFixed(3)}`:""}</div>
+                                    <div style={{fontSize:11,color:isFastest?"var(--purple)":"var(--w40)",fontVariantNumeric:"tabular-nums",fontFamily:"var(--font-data)",marginTop:1}}>{isFastest?"FASTEST":delta>0?`+${delta.toFixed(3)}`:""}</div>
                                   </div>
                                 </div>
                               );
@@ -1694,7 +1730,7 @@ export default function F1Dashboard({initialRaw=null,renderAt=null}){
                       const bestTb=Math.min(...valid.map(t=>t.tb));
                       return(
                         <div style={{display:"flex",alignItems:"center",gap:18,flexWrap:"wrap",marginTop:16,paddingTop:14,borderTop:"1px solid var(--w06)"}}>
-                          <div style={{fontSize:10,textTransform:"uppercase",letterSpacing:1,color:"var(--w30)",fontWeight:600}}>Theoretical best</div>
+                          <div style={{fontSize:11,textTransform:"uppercase",letterSpacing:1,color:"var(--w30)",fontWeight:600}}>Theoretical best</div>
                           {theo.map(({d,tb})=>{
                             const isBest=tb&&Math.abs(tb-bestTb)<0.0005;
                             return(
@@ -1702,7 +1738,7 @@ export default function F1Dashboard({initialRaw=null,renderAt=null}){
                                 <div style={{width:3,height:14,background:inkify(d.teamColour)||"var(--fg)",borderRadius:1.5}}/>
                                 <span style={{fontSize:11,fontWeight:600,color:"var(--w60)"}}>{d.acronym}</span>
                                 <span style={{fontSize:12,fontWeight:700,fontVariantNumeric:"tabular-nums",fontFamily:"var(--font-data)",color:isBest?"var(--green)":"var(--fg)"}}>{tb?fmtLap(tb):"—"}</span>
-                                {tb&&!isBest&&<span style={{fontSize:10,fontVariantNumeric:"tabular-nums",fontFamily:"var(--font-data)",color:"var(--w50)"}}>+{(tb-bestTb).toFixed(3)}s</span>}
+                                {tb&&!isBest&&<span style={{fontSize:11,fontVariantNumeric:"tabular-nums",fontFamily:"var(--font-data)",color:"var(--w50)"}}>+{(tb-bestTb).toFixed(3)}s</span>}
                               </div>
                             );
                           })}
@@ -1719,7 +1755,7 @@ export default function F1Dashboard({initialRaw=null,renderAt=null}){
                 <div style={{fontSize:12,color:"var(--w35)",marginBottom:20}}>{drivers.length} drivers · Sorted by theoretical best lap · <span style={{color:"var(--purple)"}}>Purple</span> = session fastest sector</div>
                 <div style={{overflowX:"auto",WebkitOverflowScrolling:"touch"}}><table style={{width:"100%",borderCollapse:"collapse",minWidth:800,fontSize:13}}>
                   <thead><tr style={{borderBottom:"1px solid var(--w08)"}}>
-                    {["#","","Driver","Team","Best S1","Best S2","Best S3","Theo. Best","Best Lap","I1","I2","ST"].map(h=><th key={h} style={{textAlign:["Driver","Team"].includes(h)?"left":"right",padding:"8px 10px",fontSize:10,textTransform:"uppercase",letterSpacing:.8,color:"var(--w30)",fontWeight:500,whiteSpace:"nowrap"}}>{h}</th>)}
+                    {["#","","Driver","Team","Best S1","Best S2","Best S3","Theo. Best","Best Lap","I1","I2","ST"].map(h=><th key={h} style={{textAlign:["Driver","Team"].includes(h)?"left":"right",padding:"8px 10px",fontSize:11,textTransform:"uppercase",letterSpacing:.8,color:"var(--w30)",fontWeight:500,whiteSpace:"nowrap"}}>{h}</th>)}
                   </tr></thead>
                   <tbody>
                     {drivers.map((d,i)=>{
@@ -1766,7 +1802,7 @@ export default function F1Dashboard({initialRaw=null,renderAt=null}){
                         <div style={{width:30,fontSize:11,fontWeight:600,color:i===0?"#FF8000":"var(--w40)",textAlign:"right"}}>{d.acronym}</div>
                         <div style={{flex:1,height:20,background:"var(--w04)",borderRadius:2,overflow:"hidden",position:"relative"}}>
                           <div style={{height:"100%",width:`${pct}%`,background:inkify(d.teamColour)||"var(--ink-4)",borderRadius:1}}/>
-                          <div style={{position:"absolute",right:8,top:"50%",transform:"translateY(-50%)",fontSize:10,color:"var(--w60)",fontVariantNumeric:"tabular-nums",fontFamily:"var(--font-data)",fontWeight:i===0?700:400}}>{d.maxSTSpeed||"—"}</div>
+                          <div style={{position:"absolute",right:8,top:"50%",transform:"translateY(-50%)",fontSize:11,color:"var(--w60)",fontVariantNumeric:"tabular-nums",fontFamily:"var(--font-data)",fontWeight:i===0?700:400}}>{d.maxSTSpeed||"—"}</div>
                         </div>
                       </div>
                     );
@@ -1786,6 +1822,7 @@ export default function F1Dashboard({initialRaw=null,renderAt=null}){
         {tab==="Head to Head"&&<TabBody render={()=>(
           <div className="fu" style={{display:"flex",flexDirection:"column",gap:24}}>
             <DriverRatings stats={seasonStats} DS={DS} headshots={headshots} season={season}/>
+            <DriverCarPanel model={seasonStats?.model}/>
             {/* Metric Toggle */}
             <div style={{display:"flex",alignItems:"center",gap:14,flexWrap:"wrap"}}>
               <div style={{fontSize:11,textTransform:"uppercase",letterSpacing:1.5,color:"var(--w40)"}}>Compare by</div>
@@ -1888,7 +1925,7 @@ export default function F1Dashboard({initialRaw=null,renderAt=null}){
                           const show=v=>typeof v==="number"?`P${v}`:v;
                           return(
                             <div key={i} style={{background:"var(--w03)",borderRadius:2,padding:"6px 10px",fontSize:11,border:"1px solid var(--w04)",minWidth:80}}>
-                              <div style={{color:"var(--w35)",marginBottom:3,fontSize:10}}>{rd.race}</div>
+                              <div style={{color:"var(--w35)",marginBottom:3,fontSize:11}}>{rd.race}</div>
                               <div style={{display:"flex",justifyContent:"space-between",gap:8}}>
                                 <span style={{fontWeight:d1Won?700:400,color:d1Won?tc:"var(--w40)"}}>{show(rd.d1)}</span>
                                 <span style={{color:"var(--w15)"}}>—</span>
@@ -1967,7 +2004,7 @@ export default function F1Dashboard({initialRaw=null,renderAt=null}){
                 {chart.map(d=>(
                   <div key={`${curPr.r}-${d.d}-${d.l}`} style={{display:"flex",alignItems:"center",gap:8}}>
                     <TL team={d.t} size={22}/>
-                    <div style={{width:96,fontSize:12,color:"var(--w70)",textAlign:"right",flexShrink:0,whiteSpace:"nowrap"}}>{d.d}<span style={{color:"var(--w30)",fontSize:10,marginLeft:4}}>L{d.l}</span></div>
+                    <div style={{width:96,fontSize:12,color:"var(--w70)",textAlign:"right",flexShrink:0,whiteSpace:"nowrap"}}>{d.d}<span style={{color:"var(--w30)",fontSize:11,marginLeft:4}}>L{d.l}</span></div>
                     <div style={{flex:1,height:22,background:"var(--w04)",borderRadius:2,overflow:"hidden",position:"relative"}}>
                       <div style={{height:"100%",width:`${barPct(d.s)}%`,background:TC[d.t]||"var(--ink-4)",borderRadius:2,opacity:.8}}/>
                       <div style={{position:"absolute",right:8,top:"50%",transform:"translateY(-50%)",fontSize:11,color:"var(--w60)",fontVariantNumeric:"tabular-nums",fontFamily:"var(--font-data)"}}>{d.s.toFixed(3)}s</div>
@@ -2077,7 +2114,7 @@ export default function F1Dashboard({initialRaw=null,renderAt=null}){
                                 <span style={{fontSize:11,color:"var(--w40)"}}>{q.team}</span>
                               </div>
                               <div style={{fontSize:12,color:"var(--w80)",lineHeight:1.6,fontStyle:"italic"}}>"{q.quote}"</div>
-                              {q.context&&<div style={{fontSize:10,color:"var(--w30)",marginTop:6,textTransform:"uppercase",letterSpacing:.5}}>{q.context}</div>}
+                              {q.context&&<div style={{fontSize:11,color:"var(--w30)",marginTop:6,textTransform:"uppercase",letterSpacing:.5}}>{q.context}</div>}
                             </div>
                           </div>
                         ))}
@@ -2107,7 +2144,7 @@ export default function F1Dashboard({initialRaw=null,renderAt=null}){
         {tab==="Schedule"&&<TabBody render={()=>(
           <div className="fu" style={{display:"flex",flexDirection:"column",gap:24}}>
             <div style={{display:"flex",gap:16,flexWrap:"wrap"}}>
-              <SC label="Total Races" value={String(totalRounds)} sub="Bahrain moved to Sepang · Saudi Arabia postponed" accent="var(--fg)"/>
+              <SC label="Total Races" value={String(totalRounds)} sub={SEASON_FACTS[season]?.calendar?.replace(", "," · ")||""} accent="var(--fg)"/>
               <SC label="Races Completed" value={String(completedRounds)} sub={sched.filter(r=>r.st==="done").map(r=>r.nm.replace(" Grand Prix","")).join(" · ")||"None yet"} accent="var(--green)"/>
               <SC label="Sprint Weekends" value={String(sched.filter(r=>r.sp).length)} sub={sched.filter(r=>r.sp).map(r=>r.fc).join(" · ")} accent="var(--red)"/>
               <SC label="Season Finale" value={sched.length>0?sched[sched.length-1].nm.replace(" Grand Prix",""):"TBD"} sub={sched.length>0?dateFmt(sched[sched.length-1].dt,sched[sched.length-1].tt):""} accent="var(--gold)"/>
@@ -2119,7 +2156,7 @@ export default function F1Dashboard({initialRaw=null,renderAt=null}){
                 return(
                 <div key={race.r} className="sr" style={{background:race.st==="next"?"rgba(214,40,40,0.08)":race.st==="postponed"?"rgba(183,121,31,0.04)":"transparent",border:race.st==="next"?"1px solid rgba(214,40,40,0.2)":"1px solid transparent"}}>
                   <div style={{width:36,fontSize:13,fontWeight:700,color:race.st==="done"?"var(--green)":race.st==="next"?"var(--red)":"var(--w30)",flexShrink:0}}>R{race.r}</div>
-                  {race.fc && <div style={{width:36,height:24,borderRadius:2,flexShrink:0,marginRight:10,background:"var(--w06)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:10,fontWeight:700,color:"var(--w40)",letterSpacing:.5,opacity:race.st==="postponed"?0.4:1}}>{race.fc}</div>}
+                  {race.fc && <div style={{width:36,height:24,borderRadius:2,flexShrink:0,marginRight:10,background:"var(--w06)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:11,fontWeight:700,color:"var(--w40)",letterSpacing:.5,opacity:race.st==="postponed"?0.4:1}}>{race.fc}</div>}
                   {tracks&&tracks[race.nm]&&(
                     <div style={{width:44,height:32,marginRight:12,flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center",opacity:race.st==="postponed"?0.3:0.75}}>
                       <TrackMap raceName={race.nm} tracks={tracks} stroke={race.st==="next"?"var(--red)":race.st==="done"?"var(--green)":"var(--w55)"} strokeWidth={1.8} height={32} width={44}/>
@@ -2128,14 +2165,14 @@ export default function F1Dashboard({initialRaw=null,renderAt=null}){
                   <div style={{flex:1,minWidth:0}}>
                     <div style={{display:"flex",alignItems:"center",gap:8}}>
                       <span style={{fontSize:14,fontWeight:600,color:race.st==="postponed"?"var(--w40)":"var(--fg)"}}>{race.nm}</span>
-                      {race.sp&&<span style={{fontSize:9,fontWeight:700,letterSpacing:.5,padding:"2px 6px",borderRadius:2,background:"rgba(214,40,40,0.15)",color:"var(--red-ink)"}}>SPRINT</span>}
-                      {race.st==="next"&&<span style={{fontSize:10,fontWeight:600,padding:"2px 8px",borderRadius:2,background:"rgba(214,40,40,0.1)",color:"var(--w70)"}}>{countdown(race.dt,race.tt)}</span>}
+                      {race.sp&&<span style={{fontSize:11,fontWeight:700,letterSpacing:.5,padding:"2px 6px",borderRadius:2,background:"rgba(214,40,40,0.15)",color:"var(--red-ink)"}}>SPRINT</span>}
+                      {race.st==="next"&&<span style={{fontSize:11,fontWeight:600,padding:"2px 8px",borderRadius:2,background:"rgba(214,40,40,0.1)",color:"var(--w70)"}}>{countdown(race.dt,race.tt)}</span>}
                     </div>
                     <div style={{fontSize:11,color:"var(--w35)",marginTop:2}}>{race.ci}</div>
                   </div>
                   <div style={{fontSize:12,color:"var(--w50)",marginRight:16,fontVariantNumeric:"tabular-nums",fontFamily:"var(--font-data)",flexShrink:0,textAlign:"right",width:105}}>
                     <div>{dateFmt(race.dt,race.tt)}</div>
-                    {race.tt&&<div style={{fontSize:10,color:"var(--w30)",marginTop:1}}>{raceTimeFmt(race.dt,race.tt)}</div>}
+                    {race.tt&&<div style={{fontSize:11,color:"var(--w30)",marginTop:1}}>{raceTimeFmt(race.dt,race.tt)}</div>}
                   </div>
                   <div style={{width:95,flexShrink:0,display:"flex",justifyContent:"flex-end"}}><SB status={race.st}/></div>
                   {race.w&&<div className="num" style={{marginLeft:12,fontSize:12,color:"var(--ink)",fontWeight:700,flexShrink:0}}>P1 {race.w}</div>}
@@ -2147,7 +2184,7 @@ export default function F1Dashboard({initialRaw=null,renderAt=null}){
         )}/>}
 
         {/* ═══ TELEMETRY ═══ */}
-        {tab==="Telemetry"&&<TelemetryTab openf1={openf1} tracks={tracks} telMeetingKey={telMeetingKey} setTelMeetingKey={setTelMeetingKey} outByDay={outByDay} openf1Status={openf1Status} meetingFailed={meetingFailed} retryMeeting={retryMeeting} retryIndex={loadOpenf1Index}/>}
+        {tab==="Telemetry"&&<TelemetryTab undercutTotals={seasonStats?.undercuts} openf1={openf1} tracks={tracks} telMeetingKey={telMeetingKey} setTelMeetingKey={setTelMeetingKey} outByDay={outByDay} openf1Status={openf1Status} meetingFailed={meetingFailed} retryMeeting={retryMeeting} retryIndex={loadOpenf1Index}/>}
         </div>
         </TabErrorBoundary>
       </div></main>
@@ -2191,7 +2228,7 @@ function OddsTable({rows,nameOf,colorOf}){
   return(
     <div className="tbl-wrap" style={{overflowX:"auto"}}>
       <table style={{width:"100%",borderCollapse:"collapse",fontSize:13,minWidth:340}}>
-        <thead><tr style={{borderBottom:"1px solid var(--w08)"}}>{["","Pts","Behind","Max","Odds"].map(h=><th key={h} style={{textAlign:h===""||h==="Odds"?"left":"right",padding:"6px 8px",fontSize:10,textTransform:"uppercase",letterSpacing:1,color:"var(--w40)",fontWeight:600}}>{h}</th>)}</tr></thead>
+        <thead><tr style={{borderBottom:"1px solid var(--w08)"}}>{["","Pts","Behind","Max","Odds"].map(h=><th key={h} style={{textAlign:h===""||h==="Odds"?"left":"right",padding:"6px 8px",fontSize:11,textTransform:"uppercase",letterSpacing:1,color:"var(--w40)",fontWeight:600}}>{h}</th>)}</tr></thead>
         <tbody>{rows.map(r=>(
           <tr key={nameOf(r)} style={{borderBottom:"1px solid var(--w04)"}}>
             <td style={{padding:"6px 8px",whiteSpace:"nowrap"}}><span style={{display:"inline-block",width:3,height:12,background:colorOf(r),marginRight:8,verticalAlign:"-1px"}}/>{nameOf(r)}</td>
@@ -2223,7 +2260,7 @@ const TitleFight=memo(function TitleFight({DS,sched,races,CS,clinch,season,quali
     const rv=seasonReview({DS,CS,races,qualifying,h2h});
     const age=clinch?championAge(DS[0],clinch,races):null;
     const titleRow=(label,name,team,detail)=>(
-      <div style={{display:"grid",gridTemplateColumns:"minmax(110px,160px) 1fr",gap:12,alignItems:"baseline",padding:"8px 0",borderBottom:"1px solid var(--rule-faint)"}}>
+      <div className="title-row">
         <span className="head" style={{fontSize:12,letterSpacing:".08em",color:"var(--ink-3)"}}>{label}</span>
         <span><b className="head" style={{fontSize:20}}><span style={{display:"inline-block",width:4,height:16,background:TC[team]||"var(--ink-3)",marginRight:8,verticalAlign:"-1px"}}/>{name}</b><span className="num" style={{fontSize:12,color:"var(--ink-3)",marginLeft:10}}>{detail}</span></span>
       </div>
@@ -2256,7 +2293,7 @@ const TitleFight=memo(function TitleFight({DS,sched,races,CS,clinch,season,quali
     }
     const sub=clinch?`Decided at R${clinch.round} ${clinch.name}: ${clinch.lead} points clear with ${clinch.left} left to win`:"Decided";
     const age=clinch?championAge(DS[0],clinch,races):null;
-    const rec=YOUNGEST_CHAMPION_BEFORE_2026;
+    const rec=youngestBefore(season);
     return(
       <div style={PANEL}>
         <PanelHead title="Title Fight" sub={sub}/>
@@ -2303,11 +2340,11 @@ const TitleFight=memo(function TitleFight({DS,sched,races,CS,clinch,season,quali
       <div className="g2" style={{alignItems:"start"}}>
         <div className="tbl-wrap" style={{overflowX:"auto"}}>
           <table style={{width:"100%",borderCollapse:"collapse",fontSize:13,minWidth:380}}>
-            <thead><tr style={{borderBottom:"1px solid var(--w08)"}}>{["Driver","Pts","Behind","Max","Title odds"].map(h=><th key={h} style={{textAlign:h==="Driver"||h==="Title odds"?"left":"right",padding:"6px 8px",fontSize:10,textTransform:"uppercase",letterSpacing:1,color:"var(--w40)",fontWeight:600}}>{h}</th>)}</tr></thead>
+            <thead><tr style={{borderBottom:"1px solid var(--w08)"}}>{["Driver","Pts","Behind","Max","Title odds"].map(h=><th key={h} style={{textAlign:h==="Driver"||h==="Title odds"?"left":"right",padding:"6px 8px",fontSize:11,textTransform:"uppercase",letterSpacing:1,color:"var(--w40)",fontWeight:600}}>{h}</th>)}</tr></thead>
             <tbody>
               {drivers.slice(0,Math.max(4,alive.length)).map(d=>(
                 <tr key={d.n} style={{borderBottom:"1px solid var(--w04)",opacity:d.alive?1:0.55}}>
-                  <td style={{padding:"6px 8px",whiteSpace:"nowrap"}}><span style={{display:"inline-block",width:3,height:12,background:TC[d.t]||"var(--ink-4)",marginRight:8,verticalAlign:"-1px"}}/>{L(d)}{!d.alive&&<span style={{fontSize:10,color:"var(--w40)",marginLeft:6}}>out of it</span>}</td>
+                  <td style={{padding:"6px 8px",whiteSpace:"nowrap"}}><span style={{display:"inline-block",width:3,height:12,background:TC[d.t]||"var(--ink-4)",marginRight:8,verticalAlign:"-1px"}}/>{L(d)}{!d.alive&&<span style={{fontSize:11,color:"var(--w40)",marginLeft:6}}>out of it</span>}</td>
                   <td className="num" style={{padding:"6px 8px",textAlign:"right",fontWeight:700}}>{d.pts}</td>
                   <td className="num" style={{padding:"6px 8px",textAlign:"right",color:"var(--w50)"}}>{d.behind?`−${d.behind}`:"—"}</td>
                   <td className="num" style={{padding:"6px 8px",textAlign:"right",color:"var(--w50)"}}>{d.max}</td>
@@ -2363,6 +2400,41 @@ const TitleFight=memo(function TitleFight({DS,sched,races,CS,clinch,season,quali
   );
 });
 
+// ── Standings: how the odds did ────────────────────────────────────────────
+const OddsHistory=memo(function OddsHistory({forecast,clinch}){
+  const[ref,W]=useWidth(600);
+  if(!forecast||forecast.rounds.length<3||!forecast.drivers.length)return null;
+  const{rounds,drivers,points}=forecast;
+  const H=200,padL=36,padR=78,padT=12,padB=24,n=rounds.length;
+  const x=i=>padL+(i/(n-1))*(W-padL-padR),y=v=>padT+(1-v/100)*(H-padT-padB);
+  // names beside the last value, pushed apart when lines end together
+  const ends=drivers.map(d=>({d,y:y(d.odds.at(-1))})).sort((a,b)=>a.y-b.y);
+  for(let i=ends.length-1,cap=H-padB+4;i>=0;i--){ends[i].y=Math.min(ends[i].y,cap);cap=ends[i].y-14;}
+  const step=n>14&&W<560?4:n>14?2:1;
+  return(
+    <div style={PANEL}>
+      <PanelHead title="How the Odds Moved" sub={`The title simulation rerun as it stood after each round · R${rounds[0]}–R${rounds[n-1]}`}/>
+      <div className={points?"g2":undefined} style={{alignItems:"start"}}>
+        <svg ref={ref} role="img" aria-label={`Title odds by round: ${drivers.map(d=>`${lastName(d.n)} peaked at ${Math.round(Math.max(...d.odds))}%`).join(", ")}`} viewBox={`0 0 ${W} ${H}`} style={{width:"100%",height:H,display:"block"}}>
+          {[0,50,100].map(v=><g key={v}><line x1={padL} x2={W-padR} y1={y(v)} y2={y(v)} stroke="var(--rule-faint)"/><text x={padL-6} y={y(v)+4} textAnchor="end" fontSize="11" fill="var(--w55)" fontFamily="var(--font-data)">{v}%</text></g>)}
+          {rounds.map((r,i)=>(i%step===0||i===n-1)&&!(i!==n-1&&n-1-i<step)&&<text key={r} x={x(i)} y={H-6} textAnchor="middle" fontSize="11" fill="var(--w55)" fontFamily="var(--font-data)">{r}</text>)}
+          {clinch&&rounds.includes(clinch.round)&&<line x1={x(rounds.indexOf(clinch.round))} x2={x(rounds.indexOf(clinch.round))} y1={padT} y2={H-padB} stroke="var(--red)" strokeDasharray="3 3"><title>{`Decided at R${clinch.round}`}</title></line>}
+          {drivers.map(d=><path key={d.n} d={d.odds.map((v,i)=>`${i?"L":"M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join("")} fill="none" stroke={TC[d.t]||"var(--ink-3)"} strokeWidth={2} strokeDasharray={drivers.find(o=>o.t===d.t)===d?undefined:"5 3"} strokeLinejoin="round"/>)}
+          {ends.map(({d,y:ey})=><text key={d.n} x={W-padR+8} y={ey+4} fontSize="12" fontWeight="600" fill={TCT[d.t]||"var(--fg)"} fontFamily="var(--font-ui)">{lastName(d.n)}</text>)}
+        </svg>
+        {points&&<div>
+          <p style={{margin:"0 0 10px",fontSize:14,lineHeight:1.45}}>One title can't test the odds, so the same simulation was scored on a question with {points.calls} answers: who scores points at the next Grand Prix.</p>
+          <table style={{width:"100%",borderCollapse:"collapse",fontSize:13}}>
+            <thead><tr style={{borderBottom:"1px solid var(--w08)"}}>{["When it said","Calls","Average","Happened"].map((h,i)=><th key={h} style={{textAlign:i?"right":"left",padding:"5px 8px",fontSize:11,textTransform:"uppercase",letterSpacing:.6,color:"var(--w55)",fontWeight:600}}>{h}</th>)}</tr></thead>
+            <tbody>{points.bins.filter(b=>b.n>0).map(b=><tr key={b.lo} className="num" style={{borderBottom:"1px solid var(--w04)"}}><td style={{padding:"5px 8px"}}>{b.lo}–{b.hi}%</td><td style={{padding:"5px 8px",textAlign:"right",color:"var(--w55)"}}>{b.n}</td><td style={{padding:"5px 8px",textAlign:"right"}}>{b.said}%</td><td style={{padding:"5px 8px",textAlign:"right",fontWeight:700}}>{b.happened}%</td></tr>)}</tbody>
+          </table>
+        </div>}
+      </div>
+      <HowComputed>For every round the simulation gets only the results up to that round, so no later race leaks in. Each remaining race draws a finish for every driver from their own season so far, with one and a half imaginary results anywhere in the field added so that a single win doesn't settle the title.{points&&<> The table starts after round {forecast.from}. Its average squared error is {points.brier}; giving every driver the same chance would score {points.baseline}, and lower is better. The weight of the imaginary results was chosen on this same season, which flatters the score slightly.</>} The simulation knows nothing about upgrades, form or which circuits suit a car.</HowComputed>
+    </div>
+  );
+});
+
 // ── Standings: where each driver finishes ──────────────────────────────────
 const PositionHeatmap=memo(function PositionHeatmap({races,DS}){
   const gps=races.filter(r=>!r.sprint);
@@ -2380,7 +2452,7 @@ const PositionHeatmap=memo(function PositionHeatmap({races,DS}){
       <PanelHead title="Where They Finish" sub={`Grand Prix finishing positions, ${gps.length} races · darker = more often (square-root scale, so rare finishes still show) · DNF column counts every unclassified result`}/>
       <div className="tbl-wrap" style={{overflowX:"auto"}}>
         <table style={{borderCollapse:"separate",borderSpacing:2,fontSize:11,minWidth:760,width:"100%"}}>
-          <thead><tr><th/>{cols.map(c=><th key={c} className="num" style={{fontSize:10,fontWeight:400,color:c==="1"?"var(--red-ink)":"var(--w45)",padding:"0 0 4px"}}>{c==="DNF"?c:`P${c}`}</th>)}</tr></thead>
+          <thead><tr><th/>{cols.map(c=><th key={c} className="num" style={{fontSize:11,fontWeight:400,color:c==="1"?"var(--red-ink)":"var(--w45)",padding:"0 0 4px"}}>{c==="DNF"?c:`P${c}`}</th>)}</tr></thead>
           <tbody>
             {rows.map(({d,counts})=>{
               const col=TC[d.t]||"var(--ink-3)";
@@ -2388,7 +2460,7 @@ const PositionHeatmap=memo(function PositionHeatmap({races,DS}){
                 <tr key={d.n}>
                   <th scope="row" style={{textAlign:"left",fontWeight:600,whiteSpace:"nowrap",paddingRight:8,fontSize:12}}><span style={{display:"inline-block",width:3,height:11,background:col,marginRight:6,verticalAlign:"-1px"}}/>{lastName(d.n)}</th>
                   {counts.map((c,i)=>(
-                    <td key={i} className="num" title={c?`${lastName(d.n)}: ${cols[i]==="DNF"?"not classified":`P${cols[i]}`} ×${c}`:undefined} style={{textAlign:"center",height:20,minWidth:22,background:c?alpha("var(--ink)",Math.round(18+190*Math.sqrt(c/max))):"var(--w02)",color:Math.sqrt(c/max)>0.55?"var(--sheet)":"var(--ink)",fontSize:10}}>{c||""}</td>
+                    <td key={i} className="num" title={c?`${lastName(d.n)}: ${cols[i]==="DNF"?"not classified":`P${cols[i]}`} ×${c}`:undefined} style={{textAlign:"center",height:20,minWidth:22,background:c?alpha("var(--ink)",Math.round(18+190*Math.sqrt(c/max))):"var(--w02)",color:Math.sqrt(c/max)>0.55?"var(--sheet)":"var(--ink)",fontSize:11}}>{c||""}</td>
                   ))}
                 </tr>
               );
@@ -2440,7 +2512,7 @@ const QualiGapTrend=memo(function QualiGapTrend({qualifying}){
           );
         })}
       </div>
-      <div className="num" style={{fontSize:10,color:"var(--w40)",marginTop:8}}>Guides at 1%, 2%, 3% · anything past {CAP}% sits on the floor</div>
+      <div className="num" style={{fontSize:11,color:"var(--w40)",marginTop:8}}>Guides at 1%, 2%, 3% · anything past {CAP}% sits on the floor</div>
       <HowComputed>For each qualifying session, every driver's best lap across Q1, Q2 and Q3 is compared with pole as a percentage; the team's quicker car is plotted. Percentages rather than seconds, so a 70-second lap and a 100-second lap compare fairly. A wet session or a car knocked out early with a problem shows as a spike.</HowComputed>
     </div>
   );
@@ -2489,7 +2561,7 @@ const DriverRatings=memo(function DriverRatings({stats,DS,headshots,season}){
   const team=DS.find(d=>d.did===row.did)?.t||row.team;
   const col=TC[team]||"var(--ink-3)";
   // the canonical address, so a card made from a local or preview build still points at the live site
-  const link=`${document.querySelector('link[rel=canonical]')?.href||location.origin+location.pathname}${tabHref("Head to Head",{d:row.did})}`;
+  const link=`${document.querySelector('link[rel=canonical]')?.href||location.origin+location.pathname}${ARCHIVE?`?season=${ARCHIVE}`:""}${tabHref("Head to Head",{d:row.did})}`;
   const choose=did=>{setSel(did);patchHash({d:did});};
   const download=async()=>{
     try{await document.fonts?.ready;}catch{/* fonts optional */}
@@ -2538,14 +2610,66 @@ const DriverRatings=memo(function DriverRatings({stats,DS,headshots,season}){
   );
 });
 
+// ── Head to Head: the driver or the car? ───────────────────────────────────
+const EdgeRows=({rows,nameOf,teamOf})=>(
+  <div style={{display:"flex",flexDirection:"column",gap:5}}>{rows.map(r=>{const c=TC[teamOf(r)]||"var(--ink-3)";return(
+    <div key={nameOf(r)} className="edge-row" title={`${nameOf(r)}: ${r.edge}%, likely between ${r.lo}% and ${r.hi}%`}>
+      <span style={{fontSize:13,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{nameOf(r)}</span>
+      <span style={{position:"relative",height:16,background:"var(--w04)"}}>
+        <i style={{position:"absolute",left:"50%",top:-2,bottom:-2,width:1,background:"var(--w30)"}}/>
+        <i style={{position:"absolute",left:`${r.lo}%`,width:`${Math.max(0.5,r.hi-r.lo)}%`,top:7,height:2,background:c}}/>
+        <i style={{position:"absolute",left:`${r.edge}%`,top:3,width:10,height:10,marginLeft:-5,borderRadius:"50%",background:c}}/>
+      </span>
+      <span className="num" style={{fontSize:13,fontWeight:700,textAlign:"right"}}>{Math.round(r.edge)}%</span>
+    </div>);})}</div>
+);
+const DriverCarPanel=memo(function DriverCarPanel({model}){
+  if(!model)return null;
+  const head=t=><div className="head" style={{fontSize:15,fontWeight:700,marginBottom:8}}>{t}</div>;
+  return(
+    <div style={PANEL}>
+      <PanelHead title="Driver or Car?" sub={`Race results of ${model.races} Grands Prix split between the two · chance of finishing ahead of an average rival · line = likely range`}/>
+      <div className="g2" style={{alignItems:"start"}}>
+        <div>{head("Drivers, in equal cars")}<EdgeRows rows={model.drivers} nameOf={r=>lastName(r.name)} teamOf={r=>r.team}/></div>
+        <div>{head("Cars, with equal drivers")}<EdgeRows rows={model.cars} nameOf={r=>r.team} teamOf={r=>r.team}/></div>
+      </div>
+      <HowComputed>A rank-ordered logit model fitted to the finishing order of every Grand Prix: each driver and each car gets a strength, and the two add up to the chance of finishing ahead. 50% is average. The line is the middle 80% of refits on resampled races. Drivers need five starts; retirements are left out, so reliability isn't counted. Team-mates share a car, so what both do well is credited to the car: driver figures are deliberately cautious, and drivers whose lines overlap can't be separated on one season. The method follows <a href="https://arxiv.org/abs/2203.08489">van Kesteren and Bergkamp's study of 2014–2021</a>, with a simpler fit whose settings were cross-validated on this season.</HowComputed>
+    </div>
+  );
+});
+
+// ── Telemetry: undercuts ───────────────────────────────────────────────────
+const UndercutPanel=memo(function UndercutPanel({race,totals}){
+  const rows=useMemo(()=>undercuts(race),[race]);
+  const by=n=>race.drivers.find(d=>d.number===n);
+  const name=n=>{const d=by(n);return <b style={{color:inkify(d?.teamColour,TEXT_CONTRAST)||"var(--fg)"}}>{d?.acronym||n}</b>;};
+  const gap=g=>g>0?`${g.toFixed(1)}s ahead`:`${Math.abs(g).toFixed(1)}s behind`;
+  return(
+    <div style={PANEL}>
+      <PanelHead title="Undercuts" sub={rows.length?`Stopped first to jump the car ahead · ${rows.filter(r=>r.worked).length} of ${rows.length} worked${totals?.tries?` · ${totals.worked} of ${totals.tries} over the season`:""}`:`None attempted under green in this race${totals?.tries?` · ${totals.worked} of ${totals.tries} worked over the season`:""}`}/>
+      {rows.length>0&&<div className="tbl-wrap" style={{overflowX:"auto"}}><table style={{width:"100%",borderCollapse:"collapse",fontSize:13,minWidth:460}}>
+        <thead><tr style={{borderBottom:"1px solid var(--w08)"}}>{["Undercut","Stops on lap","Before","Two laps after","Result"].map(h=><th key={h} style={{textAlign:"left",padding:"6px 8px",fontSize:11,textTransform:"uppercase",letterSpacing:.6,color:"var(--w55)",fontWeight:600}}>{h}</th>)}</tr></thead>
+        <tbody>{rows.map(r=><tr key={`${r.by}-${r.lapBy}`} style={{borderBottom:"1px solid var(--w04)"}}>
+          <td style={{padding:"6px 8px"}}>{name(r.by)} on {name(r.on)}</td>
+          <td className="num" style={{padding:"6px 8px"}}>{r.lapBy} v {r.lapOn}</td>
+          <td className="num" style={{padding:"6px 8px"}}>{r.before.toFixed(1)}s behind</td>
+          <td className="num" style={{padding:"6px 8px"}}>{gap(r.after)}</td>
+          <td style={{padding:"6px 8px",fontWeight:600,color:r.worked?"var(--green)":"var(--w55)"}}>{r.worked?"Worked":"Held off"}</td>
+        </tr>)}</tbody></table></div>}
+      <HowComputed>An attempt is a car running within three seconds of another that stops one to three laps before it, with no safety car, virtual safety car or red flag from the first stop until two laps after the second. It worked if the car that stopped first is then ahead. Gaps come from OpenF1's lap start times. Intent can't be seen: some of these are ordinary stops that happened to be close, and slow stops, tyre choice and traffic all count towards the result.</HowComputed>
+    </div>
+  );
+});
+
 // ── Telemetry: race pace distribution ──────────────────────────────────────
 const RacePacePanel=memo(function RacePacePanel({race}){
   const pace=useMemo(()=>racePace(race),[race]);
   const[hover,setHover]=useState(null);
+  const[ref,svgW]=useWidth();
   if(pace.length<2)return null;
   const lo=Math.min(...pace.map(p=>p.lo)),hi=Math.max(...pace.map(p=>p.hi));
   const x0=Math.floor(lo*2)/2-0.25,x1=Math.ceil(hi*2)/2+0.25;
-  const W=820,padL=52,padR=16,rowH=20,padT=8,H=padT+pace.length*rowH+26;
+  const W=svgW,padL=52,padR=16,rowH=20,padT=8,H=padT+pace.length*rowH+26;
   const x=t=>padL+((t-x0)/(x1-x0))*(W-padL-padR);
   const ticks=[];for(let t=Math.ceil(x0);t<=x1;t+=x1-x0>8?2:1)ticks.push(t);
   const compounds=[...new Set(pace.flatMap(p=>p.laps.map(l=>l.c)))];
@@ -2556,8 +2680,8 @@ const RacePacePanel=memo(function RacePacePanel({race}){
       <div style={{display:"flex",gap:12,flexWrap:"wrap",marginBottom:8}}>
         {compounds.map(c=><span key={c} style={{display:"flex",alignItems:"center",gap:5,fontSize:11,color:"var(--w60)"}}><i style={{width:8,height:8,borderRadius:"50%",background:COMPOUND_COLORS[c]||"var(--ink-4)",display:"inline-block"}}/>{c[0]+c.slice(1).toLowerCase()}</span>)}
       </div>
-      <div className="tbl-wrap"><svg role="img" aria-label="Race pace: distribution of each driver's green-flag lap times" viewBox={`0 0 ${W} ${H}`} style={{width:"100%",minWidth:560,display:"block"}} onPointerLeave={()=>setHover(null)}>
-        {ticks.map(t=><g key={t}><line x1={x(t)} x2={x(t)} y1={padT} y2={H-22} stroke="var(--rule-faint)"/><text x={x(t)} y={H-8} textAnchor="middle" fontSize="10" fill="var(--w45)" fontFamily="var(--font-data)">{fmtLap(t).replace(/\.000$/,"")}</text></g>)}
+      <div className="tbl-wrap"><svg ref={ref} role="img" aria-label="Race pace: distribution of each driver's green-flag lap times" viewBox={`0 0 ${W} ${H}`} style={{width:"100%",minWidth:560,display:"block"}} onPointerLeave={()=>setHover(null)}>
+        {ticks.map(t=><g key={t}><line x1={x(t)} x2={x(t)} y1={padT} y2={H-22} stroke="var(--rule-faint)"/><text x={x(t)} y={H-8} textAnchor="middle" fontSize="11" fill="var(--w45)" fontFamily="var(--font-data)">{fmtLap(t).replace(/\.000$/,"")}</text></g>)}
         {pace.map((p,i)=>{
           const cy=padT+i*rowH+rowH/2,col=inkify(p.teamColour)||"var(--ink-3)";
           return(
@@ -2580,6 +2704,7 @@ const RacePacePanel=memo(function RacePacePanel({race}){
 
 // ── Telemetry: weather by lap ──────────────────────────────────────────────
 const WeatherStrip=memo(function WeatherStrip({race,maxLap}){
+  const[ref,svgW]=useWidth();
   const leader=useMemo(()=>[...(race?.drivers||[])].sort((a,b)=>(a.positions?.at(-1)?.p??99)-(b.positions?.at(-1)?.p??99))[0],[race]);
   const series=useMemo(()=>{
     const starts=(leader?.lapTimes||[]).filter(l=>l.ds).map(l=>({l:l.l,ds:l.ds,end:l.ds+l.t*1000}));
@@ -2591,7 +2716,7 @@ const WeatherStrip=memo(function WeatherStrip({race,maxLap}){
   if(series.length<4)return null;
   const temps=series.flatMap(s=>[s.track,s.air]).filter(v=>v!=null);
   const t0=Math.floor(Math.min(...temps)-1),t1=Math.ceil(Math.max(...temps)+1);
-  const W=820,H=90,padL=52,padR=16,padT=8,padB=18;
+  const W=svgW,H=90,padL=52,padR=16,padT=8,padB=18;
   const x=l=>padL+(l/Math.max(1,maxLap))*(W-padL-padR);
   const y=v=>padT+(1-(v-t0)/(t1-t0))*(H-padT-padB);
   const line=k=>series.filter(s=>s[k]!=null).map((s,i)=>`${i?"L":"M"}${x(s.lap).toFixed(1)},${y(s[k]).toFixed(1)}`).join(" ");
@@ -2600,10 +2725,10 @@ const WeatherStrip=memo(function WeatherStrip({race,maxLap}){
   return(
     <div style={PANEL}>
       <PanelHead title="Weather" sub={`Track ${first.track}°C → ${last.track}°C · air ${first.air}°C → ${last.air}°C${rainy.length?" · rain shaded":" · no rain during the race"} · by race lap`}/>
-      <svg role="img" aria-label="Track and air temperature through the race" viewBox={`0 0 ${W} ${H}`} style={{width:"100%",display:"block"}}>
+      <svg ref={ref} role="img" aria-label="Track and air temperature through the race" viewBox={`0 0 ${W} ${H}`} style={{width:"100%",display:"block"}}>
         {rainy.map((s,i)=><rect key={i} x={x(s.lap)-2} y={padT} width={4} height={H-padT-padB} fill={alpha("#0067AD",0x30)}/>)}
-        {[t0,Math.round((t0+t1)/2),t1].map(v=><g key={v}><line x1={padL} x2={W-padR} y1={y(v)} y2={y(v)} stroke="var(--rule-faint)"/><text x={padL-8} y={y(v)+3} textAnchor="end" fontSize="10" fill="var(--w45)" fontFamily="var(--font-data)">{v}°</text></g>)}
-        {[1,...Array.from({length:Math.floor(maxLap/10)},(_,i)=>(i+1)*10)].map(l=><text key={l} x={x(l)} y={H-4} textAnchor="middle" fontSize="10" fill="var(--w45)" fontFamily="var(--font-data)">{l}</text>)}
+        {[t0,Math.round((t0+t1)/2),t1].map(v=><g key={v}><line x1={padL} x2={W-padR} y1={y(v)} y2={y(v)} stroke="var(--rule-faint)"/><text x={padL-8} y={y(v)+3} textAnchor="end" fontSize="11" fill="var(--w45)" fontFamily="var(--font-data)">{v}°</text></g>)}
+        {[1,...Array.from({length:Math.floor(maxLap/10)},(_,i)=>(i+1)*10)].map(l=><text key={l} x={x(l)} y={H-4} textAnchor="middle" fontSize="11" fill="var(--w45)" fontFamily="var(--font-data)">{l}</text>)}
         <path d={line("track")} fill="none" stroke="var(--ink)" strokeWidth={1.8}/>
         <path d={line("air")} fill="none" stroke="var(--ink-4)" strokeWidth={1.2} strokeDasharray="4 3"/>
       </svg>
@@ -2702,7 +2827,7 @@ function TelIndex({race}){
 // playback frames re-render only this subtree, never the whole dashboard.
 // Mounted only while the Telemetry tab is active, so the rAF clocks stop on
 // unmount and the live-fetch effects can drop their tab guards.
-const TelemetryTab=memo(function TelemetryTab({openf1,tracks,telMeetingKey,setTelMeetingKey,outByDay,openf1Status,meetingFailed,retryMeeting,retryIndex}){
+const TelemetryTab=memo(function TelemetryTab({undercutTotals,openf1,tracks,telMeetingKey,setTelMeetingKey,outByDay,openf1Status,meetingFailed,retryMeeting,retryIndex}){
   const[telSelected,setTelSelected]=useState(()=>new Set());
           // ── Shared derivations (memoized — several panels read these). Hooks must
           // run before the early-return guards below, so empty/loading cases are
@@ -2810,7 +2935,7 @@ const TelemetryTab=memo(function TelemetryTab({openf1,tracks,telMeetingKey,setTe
               <div style={{background:"var(--w02)",border:"1px solid var(--w06)",borderRadius:2,padding:16}}>
                 <div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",marginBottom:10}}>
                   <div style={{fontSize:12,color:"var(--w50)",fontWeight:500}}>Drivers (click to toggle · max 8)</div>
-                  <div style={{fontSize:10,color:"var(--w30)"}}>{visibleDrivers.length} selected</div>
+                  <div style={{fontSize:11,color:"var(--w30)"}}>{visibleDrivers.length} selected</div>
                 </div>
                 <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
                   {sortedByFinish.map(d=>{
@@ -2841,6 +2966,7 @@ const TelemetryTab=memo(function TelemetryTab({openf1,tracks,telMeetingKey,setTe
               <TireStrategyPanel race={race} maxLap={maxLap} allDrivers={allDrivers} visibleDrivers={visibleDrivers}/>
 
               {/* Tire Management — degradation rates + stint pace vs compound benchmark */}
+              <UndercutPanel race={race} totals={undercutTotals}/>
               <TireManagementPanel race={race} allDrivers={allDrivers} maxLap={maxLap}/>
               </section>
 
@@ -2870,6 +2996,7 @@ const TelemetryTab=memo(function TelemetryTab({openf1,tracks,telMeetingKey,setTe
 const ReplayPanel=memo(function ReplayPanel({cur,race,tracks,allDrivers,telMeetingKey,outNums}){
   // Race Replay state
   const[replayTime,setReplayTime]=useState(0); // seconds into the race
+  const[gapRef,gapW]=useWidth();
   const[replayPlaying,setReplayPlaying]=useState(false);
   const[replaySpeed,setReplaySpeed]=useState(8); // 1x, 2x, 4x, 8x, 16x — default 8 since real time is slow
   const[replayDotHover,setReplayDotHover]=useState(null); // {driverNumber, x, y}
@@ -2998,7 +3125,7 @@ const ReplayPanel=memo(function ReplayPanel({cur,race,tracks,allDrivers,telMeeti
                         <button onClick={()=>{setReplayPlaying(false);setReplayTime(0);}} title="Restart" aria-label="Restart replay" style={{width:30,height:30,borderRadius:2,border:"1px solid var(--w08)",background:"var(--w03)",color:"var(--w55)",cursor:"pointer",fontSize:12,fontFamily:"var(--font-ui)"}}><IcoRestart/></button>
                         <div style={{display:"flex",gap:3,border:"1px solid var(--w08)",borderRadius:2,padding:2,background:"var(--w02)"}}>
                           {[1,2,4,8,16].map(s=>(
-                            <button key={s} onClick={()=>setReplaySpeed(s)} style={{padding:"3px 9px",borderRadius:2,border:"none",background:replaySpeed===s?"rgba(214,40,40,0.18)":"transparent",color:replaySpeed===s?"var(--fg)":"var(--w50)",cursor:"pointer",fontSize:10,fontWeight:replaySpeed===s?700:500,fontFamily:"var(--font-ui)"}}>{s}×</button>
+                            <button key={s} onClick={()=>setReplaySpeed(s)} style={{padding:"3px 9px",borderRadius:2,border:"none",background:replaySpeed===s?"rgba(214,40,40,0.18)":"transparent",color:replaySpeed===s?"var(--fg)":"var(--w50)",cursor:"pointer",fontSize:11,fontWeight:replaySpeed===s?700:500,fontFamily:"var(--font-ui)"}}>{s}×</button>
                           ))}
                         </div>
                       </div>
@@ -3086,22 +3213,22 @@ const ReplayPanel=memo(function ReplayPanel({cur,race,tracks,allDrivers,telMeeti
                           return(
                             <div style={{position:"absolute",left:replayDotHover.x,top:replayDotHover.y-58,transform:"translateX(-50%)",background:"var(--panel-2)",border:`1px solid ${inkify(d.teamColour)||"var(--fg)"}55`,borderRadius:2,padding:"8px 12px",pointerEvents:"none",boxShadow:"0 6px 18px -4px rgba(0,0,0,0.35)",zIndex:20,minWidth:140}}>
                               <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:4}}>
-                                <div style={{fontSize:10,fontWeight:800,color:"var(--w40)",fontVariantNumeric:"tabular-nums",fontFamily:"var(--font-data)",minWidth:18}}>P{rank}</div>
+                                <div style={{fontSize:11,fontWeight:800,color:"var(--w40)",fontVariantNumeric:"tabular-nums",fontFamily:"var(--font-data)",minWidth:18}}>P{rank}</div>
                                 <div style={{width:3,height:14,background:inkify(d.teamColour)||"var(--fg)",borderRadius:1}}/>
                                 <div style={{fontSize:13,fontWeight:700,letterSpacing:0.3}}>{d.acronym}</div>
-                                {compound&&<div style={{marginLeft:"auto",display:"inline-flex",alignItems:"center",justifyContent:"center",width:18,height:18,borderRadius:2,background:ccol,fontSize:9,fontWeight:800,color:compoundInk(compound)}}>{compound[0]}</div>}
+                                {compound&&<div style={{marginLeft:"auto",display:"inline-flex",alignItems:"center",justifyContent:"center",width:18,height:18,borderRadius:2,background:ccol,fontSize:11,fontWeight:800,color:compoundInk(compound)}}>{compound[0]}</div>}
                               </div>
                               <div style={{fontSize:11,color:"var(--w60)",marginBottom:3,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{d.name||d.acronym}</div>
-                              <div style={{fontSize:10,color:inkify(d.teamColour)||"var(--w50)",fontWeight:600}}>{normTeam(d.team||"")}</div>
-                              <div style={{fontSize:10,color:"var(--w45)",marginTop:4,fontVariantNumeric:"tabular-nums",fontFamily:"var(--font-data)"}}>{s.finished?"Finished":`Lap ${(s.lapInProgress||Math.floor(s.progress)+1)} · ${Math.round(s.fracOfLap*100)}% around`}</div>
+                              <div style={{fontSize:11,color:inkify(d.teamColour)||"var(--w50)",fontWeight:600}}>{normTeam(d.team||"")}</div>
+                              <div style={{fontSize:11,color:"var(--w45)",marginTop:4,fontVariantNumeric:"tabular-nums",fontFamily:"var(--font-data)"}}>{s.finished?"Finished":`Lap ${(s.lapInProgress||Math.floor(s.progress)+1)} · ${Math.round(s.fracOfLap*100)}% around`}</div>
                             </div>
                           );
                         })()}
-                        <div style={{position:"absolute",bottom:8,right:12,fontSize:10,color:"var(--w30)",fontStyle:"italic"}}>Dots interpolated from cumulative lap times</div>
+                        <div style={{position:"absolute",bottom:8,right:12,fontSize:11,color:"var(--w30)",fontStyle:"italic"}}>Dots interpolated from cumulative lap times</div>
                       </div>
                       {/* Leaderboard — fixed height matching track, scrollable if needed */}
                       <div style={{display:"flex",flexDirection:"column",gap:2,height:468,overflowY:"auto",paddingRight:4}}>
-                        <div style={{display:"grid",gridTemplateColumns:"20px 26px 1fr 22px 50px",gap:5,padding:"2px 7px",fontSize:9,textTransform:"uppercase",letterSpacing:0.8,color:"var(--ink-3)",fontWeight:600,position:"sticky",top:0,background:"var(--sheet)",zIndex:1}}>
+                        <div style={{display:"grid",gridTemplateColumns:"20px 26px 1fr 22px 50px",gap:5,padding:"2px 7px",fontSize:11,textTransform:"uppercase",letterSpacing:0.8,color:"var(--ink-3)",fontWeight:600,position:"sticky",top:0,background:"var(--sheet)",zIndex:1}}>
                           <div>P</div><div/><div>Driver</div><div style={{textAlign:"center"}}>T</div><div style={{textAlign:"right"}}>Gap</div>
                         </div>
                         {ranked.map((s,idx)=>{
@@ -3116,12 +3243,12 @@ const ReplayPanel=memo(function ReplayPanel({cur,race,tracks,allDrivers,telMeeti
                               <div style={{width:3,height:16,background:tc,borderRadius:1.5}}/>
                               <div style={{minWidth:0}}>
                                 <div style={{fontSize:11,fontWeight:700,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis",lineHeight:1.1}}>{d.acronym}</div>
-                                <div style={{fontSize:8,color:"var(--w40)",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis",lineHeight:1.1,marginTop:1}}>L{Math.floor(s.progress)+(s.finished?0:1)}{s.finished?(outNums?.has(String(d.number))?" · OUT":" · FIN"):""}</div>
+                                <div style={{fontSize:11,color:"var(--w40)",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis",lineHeight:1.1,marginTop:1}}>L{Math.floor(s.progress)+(s.finished?0:1)}{s.finished?(outNums?.has(String(d.number))?" · OUT":" · FIN"):""}</div>
                               </div>
                               <div style={{textAlign:"center"}}>
-                                {compound&&<div style={{display:"inline-flex",alignItems:"center",justifyContent:"center",width:16,height:16,borderRadius:2,background:ccol,fontSize:9,fontWeight:800,color:compoundInk(compound)}}>{compound[0]}</div>}
+                                {compound&&<div style={{display:"inline-flex",alignItems:"center",justifyContent:"center",width:16,height:16,borderRadius:2,background:ccol,fontSize:11,fontWeight:800,color:compoundInk(compound)}}>{compound[0]}</div>}
                               </div>
-                              <div style={{textAlign:"right",fontSize:10,fontWeight:600,fontVariantNumeric:"tabular-nums",fontFamily:"var(--font-data)",color:idx===0?"var(--green)":"var(--w60)"}}>{fmtGapToLeader(s)}</div>
+                              <div style={{textAlign:"right",fontSize:11,fontWeight:600,fontVariantNumeric:"tabular-nums",fontFamily:"var(--font-data)",color:idx===0?"var(--green)":"var(--w60)"}}>{fmtGapToLeader(s)}</div>
                             </div>
                           );
                         })}
@@ -3130,23 +3257,23 @@ const ReplayPanel=memo(function ReplayPanel({cur,race,tracks,allDrivers,telMeeti
                     {/* Gap-to-winner mini chart — playhead follows the current leader's lap */}
                     {gapSeries&&(()=>{
                       const{series,totalLaps:gTL,maxGap,minGap}=gapSeries;
-                      const W=800,H=120,padL=40,padR=14,padT=10,padB=22;
+                      const W=gapW,H=120,padL=40,padR=14,padT=10,padB=22;
                       const plotW=W-padL-padR,plotH=H-padT-padB;
                       const xOf=l=>padL+((l-1)/Math.max(1,gTL-1))*plotW;
                       const yOf=g=>padT+((g-minGap)/Math.max(0.001,maxGap-minGap))*plotH; // smaller gap = higher
                       const phLap=Math.max(1,Math.min(gTL,leaderLap));
                       return(
                         <div style={{marginTop:14,background:"var(--w03)",border:"1px solid var(--w04)",borderRadius:2,padding:"12px 14px"}}>
-                          <div style={{fontSize:10,textTransform:"uppercase",letterSpacing:1.2,color:"var(--w40)",fontWeight:600,marginBottom:8}}>Gap to winner (s) by lap · top 6 finishers · capped at 60s</div>
-                          <svg role="img" aria-label="Gap to the winner by lap for the top six finishers" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" style={{width:"100%",height:120,display:"block"}}>
+                          <div style={{fontSize:11,textTransform:"uppercase",letterSpacing:1.2,color:"var(--w40)",fontWeight:600,marginBottom:8}}>Gap to winner (s) by lap · top 6 finishers · capped at 60s</div>
+                          <svg role="img" ref={gapRef} aria-label="Gap to the winner by lap for the top six finishers" viewBox={`0 0 ${W} ${H}`} style={{width:"100%",height:H,display:"block"}}>
                             {[minGap,(minGap+maxGap)/2,maxGap].map((g,i)=>(
                               <g key={i}>
                                 <line x1={padL} x2={W-padR} y1={yOf(g)} y2={yOf(g)} stroke="var(--w06)"/>
-                                <text x={padL-6} y={yOf(g)+3} textAnchor="end" fill="var(--w40)" fontSize="9" fontFamily="var(--font-ui)">{Math.round(g)}</text>
+                                <text x={padL-6} y={yOf(g)+3} textAnchor="end" fill="var(--w40)" fontSize="11" fontFamily="var(--font-ui)">{Math.round(g)}</text>
                               </g>
                             ))}
                             {Array.from({length:5},(_,i)=>Math.round(1+(i/4)*(gTL-1))).map((l,i)=>(
-                              <text key={i} x={xOf(l)} y={H-padB+14} textAnchor="middle" fill="var(--w45)" fontSize="9" fontFamily="var(--font-ui)">L{l}</text>
+                              <text key={i} x={xOf(l)} y={H-padB+14} textAnchor="middle" fill="var(--w45)" fontSize="11" fontFamily="var(--font-ui)">L{l}</text>
                             ))}
                             {series.map(s=>{
                               const drv=allDrivers.find(d=>d.number===s.number);
@@ -3155,7 +3282,7 @@ const ReplayPanel=memo(function ReplayPanel({cur,race,tracks,allDrivers,telMeeti
                             })}
                             <line x1={xOf(phLap)} x2={xOf(phLap)} y1={padT} y2={padT+plotH} stroke="var(--w35)" strokeWidth={1} strokeDasharray="3 3"/>
                           </svg>
-                          <div style={{display:"flex",gap:12,marginTop:6,flexWrap:"wrap",fontSize:10,color:"var(--w55)"}}>
+                          <div style={{display:"flex",gap:12,marginTop:6,flexWrap:"wrap",fontSize:11,color:"var(--w55)"}}>
                             {series.map(s=>{
                               const drv=allDrivers.find(d=>d.number===s.number);
                               if(!drv)return null;
@@ -3176,13 +3303,15 @@ const ReplayPanel=memo(function ReplayPanel({cur,race,tracks,allDrivers,telMeeti
 const LapComparePanel=memo(function LapComparePanel({openf1,telMeetingKey,allDrivers,cur}){
   // Lap Compare state — pick two drivers, click a lap, live-fetch /car_data + /location
   const[lapCompareA,setLapCompareA]=useState(null); // acronym
+  const[cmpRef,cmpW]=useWidth();   // the lap-times chart
+  const[traceRef,traceW]=useWidth(); // speed, throttle, brake and delta share a column
   const[lapCompareB,setLapCompareB]=useState(null);
   const[lapCompareLap,setLapCompareLap]=useState(null);
   const[lapCompareData,setLapCompareData]=useState({}); // cache: key `${session}-${driverNum}-${lap}` → {samples, error, loading}
   const[lapComparePlayTime,setLapComparePlayTime]=useState(0);
   const[lapComparePlaying,setLapComparePlaying]=useState(false);
   const[lapCompareRetry,setLapCompareRetry]=useState(0); // bump to force effect re-fire
-  const[lapZoom,setLapZoom]=useState(1.6); // viewBox zoom multiplier
+  const[lapZoom,setLapZoom]=useState(1); // viewBox zoom multiplier; 1 = the whole lap
   const[lapPan,setLapPan]=useState({x:0,y:0}); // viewBox pan in fitted-vb units
   const lapPlayDurationRef=useRef(0); // published by the Lap Compare render
   const lapDragRef=useRef(null);
@@ -3198,9 +3327,9 @@ const LapComparePanel=memo(function LapComparePanel({openf1,telMeetingKey,allDri
   useRafClock(lapComparePlaying,1,lapComparePlayTime,setLapComparePlayTime,setLapComparePlaying,lapPlayDurationRef);
 
   // Reset lap compare selection when meeting changes
-  useEffect(()=>{setLapCompareLap(null);setLapComparePlaying(false);setLapComparePlayTime(0);setLapZoom(1.6);setLapPan({x:0,y:0});},[telMeetingKey]);
+  useEffect(()=>{setLapCompareLap(null);setLapComparePlaying(false);setLapComparePlayTime(0);setLapZoom(1);setLapPan({x:0,y:0});},[telMeetingKey]);
   // Reset zoom/pan when lap or drivers change
-  useEffect(()=>{setLapZoom(1.6);setLapPan({x:0,y:0});},[lapCompareLap,lapCompareA,lapCompareB]);
+  useEffect(()=>{setLapZoom(1);setLapPan({x:0,y:0});},[lapCompareLap,lapCompareA,lapCompareB]);
 
   // Auto-select a default lap (Driver A's fastest valid lap) when none is chosen.
   // Lives in its own effect so the fetch effect below never invalidates itself by
@@ -3348,12 +3477,12 @@ const LapComparePanel=memo(function LapComparePanel({openf1,telMeetingKey,allDri
     const N=200,pts=[{f:0,delta:0}];let mx=0;
     for(let i=1;i<=N;i++){const f=i/N;const delta=tAt(A,f)-tAt(B,f);mx=Math.max(mx,Math.abs(delta));pts.push({f,delta});}
     const yMax=Math.max(0.1,mx*1.15);
-    const dW=800,dH=120,dPadL=44,dPadR=20,dPadT=12,dPadB=20,pw=dW-dPadL-dPadR,ph=dH-dPadT-dPadB;
+    const dW=traceW,dH=120,dPadL=58,dPadR=20,dPadT=12,dPadB=20,pw=dW-dPadL-dPadR,ph=dH-dPadT-dPadB;
     const xOf=f=>dPadL+f*pw,yOf=v=>dPadT+ph/2-(Math.max(-yMax,Math.min(yMax,v))/yMax)*(ph/2);
     const line=pts.map((p,i)=>`${i===0?"M":"L"}${xOf(p.f)},${yOf(p.delta)}`).join(" ");
     const area=`M${xOf(0)},${yOf(0)} `+pts.map(p=>`L${xOf(p.f)},${yOf(p.delta)}`).join(" ")+` L${xOf(1)},${yOf(0)} Z`;
     return{pts,yMax,line,area,geo:{dW,dH,dPadL,dPadR,dPadT,dPadB,pw,ph}};
-  },[samplesA,samplesB,lapTimeA,lapTimeB]);
+  },[samplesA,samplesB,lapTimeA,lapTimeB,traceW]);
   // Track outline split into runs colored by whoever is faster at that distance fraction.
   // Mirrors the render IIFE's projection exactly (bbox over both drivers, auto-rotate, 4% pad).
   const lapTrackRuns=useMemo(()=>{
@@ -3382,13 +3511,13 @@ const LapComparePanel=memo(function LapComparePanel({openf1,telMeetingKey,allDri
   // Throttle/brake strip path strings (x = own-lap distance fraction, y = 0-100%)
   const lapStripPaths=useMemo(()=>{
     if(!samplesA||!samplesB||samplesA.length<3||samplesB.length<3)return null;
-    const sW=800,sH=52,sPadL=44,sPadR=20,sPadT=10,sPadB=6,pw=sW-sPadL-sPadR,ph=sH-sPadT-sPadB;
+    const sW=traceW,sH=60,sPadL=58,sPadR=20,sPadT=18,sPadB=6,pw=sW-sPadL-sPadR,ph=sH-sPadT-sPadB;
     const totA=samplesA[samplesA.length-1].d||1,totB=samplesB[samplesB.length-1].d||1;
     const yOf=v=>sPadT+ph-(Math.max(0,Math.min(100,v||0))/100)*ph;
     const mk=(ss,tot,fld)=>ss.map((s,i)=>`${i===0?"M":"L"}${sPadL+(s.d/tot)*pw},${yOf(s[fld])}`).join(" ");
     const mkArea=(ss,tot,fld)=>`M${sPadL},${sPadT+ph} `+ss.map(s=>`L${sPadL+(s.d/tot)*pw},${yOf(s[fld])}`).join(" ")+` L${sPadL+pw},${sPadT+ph} Z`;
     return{thA:mk(samplesA,totA,"th"),thB:mk(samplesB,totB,"th"),thAreaA:mkArea(samplesA,totA,"th"),brA:mk(samplesA,totA,"br"),brB:mk(samplesB,totB,"br"),brAreaA:mkArea(samplesA,totA,"br"),brAreaB:mkArea(samplesB,totB,"br"),geo:{sW,sH,sPadL,sPadR,sPadT,sPadB,pw,ph}};
-  },[samplesA,samplesB]);
+  },[samplesA,samplesB,traceW]);
   // Clamp pan so the track can't be pushed fully off-screen: ±(fitted−vb)/2 plus a 20% margin
   const clampPan=(p,z)=>{
     const g=lapViewGeoRef.current;
@@ -3454,7 +3583,7 @@ const LapComparePanel=memo(function LapComparePanel({openf1,telMeetingKey,allDri
                 const p5=allTimes[Math.floor(allTimes.length*0.03)]||60;
                 const p95=allTimes[Math.floor(allTimes.length*0.95)]||120;
                 const yLo=p5*0.99,yHi=p95*1.03;
-                const W=800,H=200,padL=44,padR=24,padT=18,padB=30;
+                const W=cmpW,H=170,padL=58,padR=24,padT=18,padB=30;
                 const plotW=W-padL-padR,plotH=H-padT-padB;
                 const xOf=l=>padL+((l-minLap)/Math.max(1,maxLapCmp-minLap))*plotW;
                 const yOf=t=>padT+plotH-((Math.min(t,yHi)-yLo)/(yHi-yLo))*plotH;
@@ -3491,21 +3620,21 @@ const LapComparePanel=memo(function LapComparePanel({openf1,telMeetingKey,allDri
                     {/* Driver pickers */}
                     <div style={{display:"flex",gap:14,marginTop:12,marginBottom:14,flexWrap:"wrap"}}>
                       <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
-                        <span style={{fontSize:10,color:"var(--w40)",textTransform:"uppercase",letterSpacing:1}}>A</span>
+                        <span style={{fontSize:11,color:"var(--w40)",textTransform:"uppercase",letterSpacing:1}}>A</span>
                         {usable.map(d=>{const on=d.acronym===acrA;const dc=inkify(d.teamColour)||"var(--fg)";return(
-                          <button className="chip" aria-pressed={on} key={"lcA-"+d.acronym} onClick={()=>{setLapCompareA(d.acronym);setLapCompareLap(null);}} style={{padding:"3px 8px",borderRadius:2,border:`1px solid ${on?dc:"var(--w08)"}`,background:on?`${alpha(dc,0x1a)}`:"var(--w02)",color:on?"var(--fg)":"var(--w55)",cursor:"pointer",fontSize:10,fontWeight:on?700:500,fontFamily:"var(--font-ui)",letterSpacing:0.4}}>{d.acronym}</button>
+                          <button className="chip" aria-pressed={on} key={"lcA-"+d.acronym} onClick={()=>{setLapCompareA(d.acronym);setLapCompareLap(null);}} style={{padding:"3px 8px",borderRadius:2,border:`1px solid ${on?dc:"var(--w08)"}`,background:on?`${alpha(dc,0x1a)}`:"var(--w02)",color:on?"var(--fg)":"var(--w55)",cursor:"pointer",fontSize:11,fontWeight:on?700:500,fontFamily:"var(--font-ui)",letterSpacing:0.4}}>{d.acronym}</button>
                         );})}
                       </div>
                       <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
-                        <span style={{fontSize:10,color:"var(--w40)",textTransform:"uppercase",letterSpacing:1}}>B</span>
+                        <span style={{fontSize:11,color:"var(--w40)",textTransform:"uppercase",letterSpacing:1}}>B</span>
                         {usable.map(d=>{const on=d.acronym===acrB;const dc=inkify(d.teamColour)||"var(--fg)";return(
-                          <button className="chip" aria-pressed={on} key={"lcB-"+d.acronym} onClick={()=>{setLapCompareB(d.acronym);setLapCompareLap(null);}} style={{padding:"3px 8px",borderRadius:2,border:`1px solid ${on?dc:"var(--w08)"}`,background:on?`${alpha(dc,0x1a)}`:"var(--w02)",color:on?"var(--fg)":"var(--w55)",cursor:"pointer",fontSize:10,fontWeight:on?700:500,fontFamily:"var(--font-ui)",letterSpacing:0.4}}>{d.acronym}</button>
+                          <button className="chip" aria-pressed={on} key={"lcB-"+d.acronym} onClick={()=>{setLapCompareB(d.acronym);setLapCompareLap(null);}} style={{padding:"3px 8px",borderRadius:2,border:`1px solid ${on?dc:"var(--w08)"}`,background:on?`${alpha(dc,0x1a)}`:"var(--w02)",color:on?"var(--fg)":"var(--w55)",cursor:"pointer",fontSize:11,fontWeight:on?700:500,fontFamily:"var(--font-ui)",letterSpacing:0.4}}>{d.acronym}</button>
                         );})}
                       </div>
                     </div>
                     {/* Lap dropdown selector */}
                     <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:10,flexWrap:"wrap"}}>
-                      <span style={{fontSize:10,textTransform:"uppercase",letterSpacing:1,color:"var(--w40)",fontWeight:600}}>Lap</span>
+                      <span style={{fontSize:11,textTransform:"uppercase",letterSpacing:1,color:"var(--w40)",fontWeight:600}}>Lap</span>
                       <select aria-label="Lap to compare" value={lapCompareLap||""} onChange={(e)=>{const v=parseInt(e.target.value);if(!isNaN(v))onPickLap(v);}} style={{appearance:"none",WebkitAppearance:"none",background:"var(--w04)",border:"1px solid var(--w10)",borderRadius:2,padding:"6px 28px 6px 12px",color:"var(--fg)",fontSize:12,fontWeight:500,fontFamily:"var(--font-ui)",cursor:"pointer",outline:"none",minWidth:200}}>
                         {!lapCompareLap&&<option value="" disabled style={{background:"var(--sheet)"}}>Select a lap…</option>}
                         {(()=>{
@@ -3531,15 +3660,15 @@ const LapComparePanel=memo(function LapComparePanel({openf1,telMeetingKey,allDri
                       )}
                     </div>
                     {/* Lap selector chart */}
-                    <div style={{fontSize:10,textTransform:"uppercase",letterSpacing:1,color:"var(--w40)",fontWeight:600,marginBottom:6}}>Or click any marker on the chart</div>
-                    <svg role="img" aria-label="Lap times for both compared drivers across the race; select a lap to compare" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" style={{width:"100%",height:140,display:"block"}}>
+                    <div style={{fontSize:11,textTransform:"uppercase",letterSpacing:1,color:"var(--w40)",fontWeight:600,marginBottom:6}}>Or click any marker on the chart</div>
+                    <svg role="img" ref={cmpRef} aria-label="Lap times for both compared drivers across the race; select a lap to compare" viewBox={`0 0 ${W} ${H}`} style={{width:"100%",height:H,display:"block"}}>
                       {yTicks.map((v,i)=>(
                         <g key={i}>
                           <line x1={padL} x2={W-padR} y1={yOf(v)} y2={yOf(v)} stroke="var(--w06)"/>
-                          <text x={padL-8} y={yOf(v)+4} textAnchor="end" fill="var(--w40)" fontSize="9" fontFamily="var(--font-ui)">{fmtLapTime(v)}</text>
+                          <text x={padL-8} y={yOf(v)+4} textAnchor="end" fill="var(--w40)" fontSize="11" fontFamily="var(--font-ui)">{fmtLapTime(v)}</text>
                         </g>
                       ))}
-                      {xTicks.map((l,i)=>(<text key={i} x={xOf(l)} y={H-padB+16} textAnchor="middle" fill="var(--w45)" fontSize="9" fontFamily="var(--font-ui)">L{l}</text>))}
+                      {xTicks.map((l,i)=>(<text key={i} x={xOf(l)} y={H-padB+16} textAnchor="middle" fill="var(--w45)" fontSize="11" fontFamily="var(--font-ui)">L{l}</text>))}
                       {/* Lines */}
                       <path d={lapsA.map((p,i)=>`${i===0?"M":"L"}${xOf(p.l)},${yOf(p.t)}`).join(" ")} stroke={tcA} strokeWidth={1.8} fill="none" strokeLinecap="round" strokeLinejoin="round" opacity={0.9}/>
                       <path d={lapsB.map((p,i)=>`${i===0?"M":"L"}${xOf(p.l)},${yOf(p.t)}`).join(" ")} stroke={tcB} strokeWidth={1.8} fill="none" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="4 3" opacity={0.9}/>
@@ -3632,7 +3761,7 @@ const LapComparePanel=memo(function LapComparePanel({openf1,telMeetingKey,allDri
                                 {/* Zoom controls */}
                                 <div style={{display:"flex",gap:2,border:"1px solid var(--w08)",borderRadius:2,padding:2,background:"var(--w02)"}}>
                                   <button onClick={()=>{const z1=Math.max(1,lapZoom*0.8);setLapZoom(z1);setLapPan(p=>clampPan(p,z1));}} style={{width:24,height:24,borderRadius:2,border:"none",background:"transparent",color:"var(--w60)",cursor:"pointer",fontSize:12,fontFamily:"var(--font-ui)"}}>−</button>
-                                  <button onClick={()=>{setLapZoom(1.6);setLapPan({x:0,y:0});}} title="Reset zoom" style={{padding:"3px 8px",borderRadius:2,border:"none",background:"transparent",color:"var(--w55)",cursor:"pointer",fontSize:10,fontFamily:"var(--font-ui)"}}>{(lapZoom*100|0)}%</button>
+                                  <button onClick={()=>{setLapZoom(1);setLapPan({x:0,y:0});}} title="Reset zoom" style={{padding:"3px 8px",borderRadius:2,border:"none",background:"transparent",color:"var(--w55)",cursor:"pointer",fontSize:11,fontFamily:"var(--font-ui)"}}>{(lapZoom*100|0)}%</button>
                                   <button onClick={()=>setLapZoom(z=>Math.min(6,z*1.25))} style={{width:24,height:24,borderRadius:2,border:"none",background:"transparent",color:"var(--w60)",cursor:"pointer",fontSize:12,fontFamily:"var(--font-ui)"}}>+</button>
                                 </div>
                               </div>
@@ -3659,10 +3788,10 @@ const LapComparePanel=memo(function LapComparePanel({openf1,telMeetingKey,allDri
                                       <div style={{width:3,height:14,background:tcA,borderRadius:1.5}}/>
                                       <div style={{fontSize:13,fontWeight:700}}>{drA.acronym}</div>
                                     </div>
-                                    <div style={{fontSize:10,color:"var(--w45)",marginBottom:2}}>Speed</div>
-                                    <div style={{fontSize:18,fontWeight:800,fontVariantNumeric:"tabular-nums",fontFamily:"var(--font-data)",color:tcA}}>{ptA?Math.round(ptA.speed):0}<span style={{fontSize:10,color:"var(--w50)",marginLeft:3,fontWeight:500}}>km/h</span></div>
+                                    <div style={{fontSize:11,color:"var(--w45)",marginBottom:2}}>Speed</div>
+                                    <div style={{fontSize:18,fontWeight:800,fontVariantNumeric:"tabular-nums",fontFamily:"var(--font-data)",color:tcA}}>{ptA?Math.round(ptA.speed):0}<span style={{fontSize:11,color:"var(--w50)",marginLeft:3,fontWeight:500}}>km/h</span></div>
                                     <div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",marginTop:6}}>
-                                      <div style={{fontSize:10,color:"var(--w45)"}}>Gear</div>
+                                      <div style={{fontSize:11,color:"var(--w45)"}}>Gear</div>
                                       <div style={{fontSize:14,fontWeight:700,fontVariantNumeric:"tabular-nums",fontFamily:"var(--font-data)"}}>{ptA?.g==null?"—":ptA.g===0?"N":ptA.g}</div>
                                     </div>
                                   </div>
@@ -3671,25 +3800,25 @@ const LapComparePanel=memo(function LapComparePanel({openf1,telMeetingKey,allDri
                                       <div style={{width:3,height:14,background:tcB,borderRadius:1.5}}/>
                                       <div style={{fontSize:13,fontWeight:700}}>{drB.acronym}</div>
                                     </div>
-                                    <div style={{fontSize:10,color:"var(--w45)",marginBottom:2}}>Speed</div>
-                                    <div style={{fontSize:18,fontWeight:800,fontVariantNumeric:"tabular-nums",fontFamily:"var(--font-data)",color:tcB}}>{ptB?Math.round(ptB.speed):0}<span style={{fontSize:10,color:"var(--w50)",marginLeft:3,fontWeight:500}}>km/h</span></div>
+                                    <div style={{fontSize:11,color:"var(--w45)",marginBottom:2}}>Speed</div>
+                                    <div style={{fontSize:18,fontWeight:800,fontVariantNumeric:"tabular-nums",fontFamily:"var(--font-data)",color:tcB}}>{ptB?Math.round(ptB.speed):0}<span style={{fontSize:11,color:"var(--w50)",marginLeft:3,fontWeight:500}}>km/h</span></div>
                                     <div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",marginTop:6}}>
-                                      <div style={{fontSize:10,color:"var(--w45)"}}>Gear</div>
+                                      <div style={{fontSize:11,color:"var(--w45)"}}>Gear</div>
                                       <div style={{fontSize:14,fontWeight:700,fontVariantNumeric:"tabular-nums",fontFamily:"var(--font-data)"}}>{ptB?.g==null?"—":ptB.g===0?"N":ptB.g}</div>
                                     </div>
                                   </div>
                                   <div style={{padding:"10px 12px",background:"var(--w03)",border:"1px solid var(--w06)",borderRadius:2}}>
-                                    <div style={{fontSize:10,color:"var(--w45)",marginBottom:2,textTransform:"uppercase",letterSpacing:1}}>Speed Δ (A−B)</div>
-                                    <div style={{fontSize:18,fontWeight:800,fontVariantNumeric:"tabular-nums",fontFamily:"var(--font-data)",color:ptA&&ptB?(ptA.speed-ptB.speed>0?"var(--green)":"var(--red)"):"var(--fg)"}}>{ptA&&ptB?(ptA.speed-ptB.speed>=0?"+":"")+Math.round(ptA.speed-ptB.speed):"—"}<span style={{fontSize:10,color:"var(--w50)",marginLeft:3,fontWeight:500}}>km/h</span></div>
+                                    <div style={{fontSize:11,color:"var(--w45)",marginBottom:2,textTransform:"uppercase",letterSpacing:1}}>Speed Δ (A−B)</div>
+                                    <div style={{fontSize:18,fontWeight:800,fontVariantNumeric:"tabular-nums",fontFamily:"var(--font-data)",color:ptA&&ptB?(ptA.speed-ptB.speed>0?"var(--green)":"var(--red)"):"var(--fg)"}}>{ptA&&ptB?(ptA.speed-ptB.speed>=0?"+":"")+Math.round(ptA.speed-ptB.speed):"—"}<span style={{fontSize:11,color:"var(--w50)",marginLeft:3,fontWeight:500}}>km/h</span></div>
                                   </div>
                                   <div style={{padding:"10px 12px",background:"var(--w03)",border:"1px solid var(--w06)",borderRadius:2}}>
-                                    <div style={{fontSize:10,color:"var(--w45)",marginBottom:2,textTransform:"uppercase",letterSpacing:1}}>Gap {drA.acronym}−{drB.acronym}</div>
-                                    <div style={{fontSize:18,fontWeight:800,fontVariantNumeric:"tabular-nums",fontFamily:"var(--font-data)",color:deltaNow==null?"var(--fg)":deltaNow<=0?tcA:tcB}}>{deltaNow==null?"—":(deltaNow>=0?"+":"")+deltaNow.toFixed(3)}<span style={{fontSize:10,color:"var(--w50)",marginLeft:3,fontWeight:500}}>s</span></div>
-                                    <div style={{fontSize:9,color:"var(--w35)",marginTop:2}}>{deltaNow==null?"":deltaNow<=0?`${drA.acronym} ahead`:`${drB.acronym} ahead`}</div>
+                                    <div style={{fontSize:11,color:"var(--w45)",marginBottom:2,textTransform:"uppercase",letterSpacing:1}}>Gap {drA.acronym}−{drB.acronym}</div>
+                                    <div style={{fontSize:18,fontWeight:800,fontVariantNumeric:"tabular-nums",fontFamily:"var(--font-data)",color:deltaNow==null?"var(--fg)":deltaNow<=0?tcA:tcB}}>{deltaNow==null?"—":(deltaNow>=0?"+":"")+deltaNow.toFixed(3)}<span style={{fontSize:11,color:"var(--w50)",marginLeft:3,fontWeight:500}}>s</span></div>
+                                    <div style={{fontSize:11,color:"var(--w35)",marginTop:2}}>{deltaNow==null?"":deltaNow<=0?`${drA.acronym} ahead`:`${drB.acronym} ahead`}</div>
                                   </div>
                                 </div>
                                 {/* Faster-driver legend — third grid child lands under the track svg */}
-                                <div style={{display:"flex",gap:14,fontSize:10,color:"var(--w55)",alignItems:"center",marginTop:2}}>
+                                <div style={{display:"flex",gap:14,fontSize:11,color:"var(--w55)",alignItems:"center",marginTop:2}}>
                                   <span style={{display:"flex",alignItems:"center",gap:5}}><span style={{width:8,height:8,borderRadius:"50%",background:tcA,display:"inline-block"}}/>{drA.acronym} faster</span>
                                   <span style={{display:"flex",alignItems:"center",gap:5}}><span style={{width:8,height:8,borderRadius:"50%",background:tcB,display:"inline-block"}}/>{drB.acronym} faster</span>
                                 </div>
@@ -3702,16 +3831,16 @@ const LapComparePanel=memo(function LapComparePanel({openf1,telMeetingKey,allDri
                                 return(
                                   <div style={{marginTop:14}}>
                                     <div style={{fontSize:11,textTransform:"uppercase",letterSpacing:1.2,color:"var(--w50)",fontWeight:600,marginBottom:8}}>Gap {drA.acronym}−{drB.acronym} (s) · <span style={{color:tcA}}>below 0 = {drA.acronym} ahead</span></div>
-                                    <svg role="img" aria-label="Time delta between the two drivers through the compared lap" viewBox={`0 0 ${g.dW} ${g.dH}`} preserveAspectRatio="none" style={{width:"100%",height:120,display:"block"}}>
+                                    <svg role="img" aria-label="Time delta between the two drivers through the compared lap" viewBox={`0 0 ${g.dW} ${g.dH}`} style={{width:"100%",height:120,display:"block"}}>
                                       <defs>
                                         <clipPath id="lapGapAbove"><rect x={g.dPadL} y={g.dPadT} width={g.pw} height={g.ph/2}/></clipPath>
                                         <clipPath id="lapGapBelow"><rect x={g.dPadL} y={y0} width={g.pw} height={g.ph/2}/></clipPath>
                                       </defs>
                                       {[yMax,0,-yMax].map((v,i)=>{const y=y0-(v/yMax)*(g.ph/2);return(<g key={i}>
                                         <line x1={g.dPadL} x2={g.dW-g.dPadR} y1={y} y2={y} stroke={v===0?"var(--w22)":"var(--w06)"}/>
-                                        <text x={g.dPadL-8} y={y+3} textAnchor="end" fill="var(--w40)" fontSize="9" fontFamily="var(--font-ui)">{(v>0?"+":"")+v.toFixed(2)}s</text>
+                                        <text x={g.dPadL-8} y={y+3} textAnchor="end" fill="var(--w40)" fontSize="11" fontFamily="var(--font-ui)">{(v>0?"+":"")+v.toFixed(2)}s</text>
                                       </g>);})}
-                                      {[0,0.25,0.5,0.75,1].map((v,i)=>(<text key={i} x={g.dPadL+v*g.pw} y={g.dH-g.dPadB+15} textAnchor="middle" fill="var(--w45)" fontSize="9" fontFamily="var(--font-ui)">{Math.round(v*100)}%</text>))}
+                                      {[0,0.25,0.5,0.75,1].map((v,i)=>(<text key={i} x={g.dPadL+v*g.pw} y={g.dH-g.dPadB+15} textAnchor="middle" fill="var(--w45)" fontSize="11" fontFamily="var(--font-ui)">{Math.round(v*100)}%</text>))}
                                       <path d={area} fill={tcB} fillOpacity={0.13} clipPath="url(#lapGapAbove)"/>
                                       <path d={area} fill={tcA} fillOpacity={0.13} clipPath="url(#lapGapBelow)"/>
                                       <path d={line} stroke="var(--w85)" strokeWidth={1.6} fill="none" strokeLinecap="round" strokeLinejoin="round"/>
@@ -3722,7 +3851,7 @@ const LapComparePanel=memo(function LapComparePanel({openf1,telMeetingKey,allDri
                               })()}
                               {/* Speed-vs-distance comparison */}
                               {(()=>{
-                                const cW=800,cH=180,cPadL=44,cPadR=20,cPadT=16,cPadB=28;
+                                const cW=traceW,cH=180,cPadL=58,cPadR=20,cPadT=16,cPadB=28;
                                 const cPlotW=cW-cPadL-cPadR,cPlotH=cH-cPadT-cPadB;
                                 const xOfD=d=>cPadL+d*cPlotW;
                                 const yOfS=s=>cPadT+cPlotH-((s-minSpeedY)/(maxSpeed-minSpeedY))*cPlotH;
@@ -3731,12 +3860,12 @@ const LapComparePanel=memo(function LapComparePanel({openf1,telMeetingKey,allDri
                                 return(
                                   <div style={{marginTop:14}}>
                                     <div style={{fontSize:11,textTransform:"uppercase",letterSpacing:1.2,color:"var(--w50)",fontWeight:600,marginBottom:8}}>Speed Trace</div>
-                                    <svg role="img" aria-label="Speed through the compared lap for both drivers" viewBox={`0 0 ${cW} ${cH}`} preserveAspectRatio="none" style={{width:"100%",height:180,display:"block"}}>
+                                    <svg role="img" ref={traceRef} aria-label="Speed through the compared lap for both drivers" viewBox={`0 0 ${cW} ${cH}`} style={{width:"100%",height:180,display:"block"}}>
                                       {yTicksS.map((v,i)=>(<g key={i}>
                                         <line x1={cPadL} x2={cW-cPadR} y1={yOfS(v)} y2={yOfS(v)} stroke="var(--w06)"/>
-                                        <text x={cPadL-8} y={yOfS(v)+4} textAnchor="end" fill="var(--w40)" fontSize="9" fontFamily="var(--font-ui)">{v} km/h</text>
+                                        <text x={cPadL-8} y={yOfS(v)+4} textAnchor="end" fill="var(--w40)" fontSize="11" fontFamily="var(--font-ui)">{v} km/h</text>
                                       </g>))}
-                                      {xTicksD.map((v,i)=>(<text key={i} x={xOfD(v)} y={cH-cPadB+15} textAnchor="middle" fill="var(--w45)" fontSize="9" fontFamily="var(--font-ui)">{Math.round(v*100)}%</text>))}
+                                      {xTicksD.map((v,i)=>(<text key={i} x={xOfD(v)} y={cH-cPadB+15} textAnchor="middle" fill="var(--w45)" fontSize="11" fontFamily="var(--font-ui)">{Math.round(v*100)}%</text>))}
                                       <path d={samplesAdist.map((p,i)=>`${i===0?"M":"L"}${xOfD(p.d)},${yOfS(p.s)}`).join(" ")} stroke={tcA} strokeWidth={2} fill="none" strokeLinecap="round" strokeLinejoin="round" opacity={0.92}/>
                                       <path d={samplesBdist.map((p,i)=>`${i===0?"M":"L"}${xOfD(p.d)},${yOfS(p.s)}`).join(" ")} stroke={tcB} strokeWidth={2} fill="none" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="4 3" opacity={0.92}/>
                                       {/* Vertical line at the shared playhead distance fraction */}
@@ -3747,17 +3876,17 @@ const LapComparePanel=memo(function LapComparePanel({openf1,telMeetingKey,allDri
                                       const g=lapStripPaths.geo;
                                       const xPh=g.sPadL+playFrac*g.pw;
                                       return(<>
-                                        <svg role="img" aria-label="Throttle and brake through the compared lap" viewBox={`0 0 ${g.sW} ${g.sH}`} preserveAspectRatio="none" style={{width:"100%",height:g.sH,display:"block",marginTop:8}}>
+                                        <svg role="img" aria-label="Throttle and brake through the compared lap" viewBox={`0 0 ${g.sW} ${g.sH}`} style={{width:"100%",height:g.sH,display:"block",marginTop:8}}>
                                           <line x1={g.sPadL} x2={g.sW-g.sPadR} y1={g.sPadT+g.ph} y2={g.sPadT+g.ph} stroke="var(--w08)"/>
-                                          <text x={g.sPadL+4} y={g.sPadT+8} fill="var(--w40)" fontSize="9" letterSpacing="1.2" fontFamily="var(--font-ui)">THROTTLE</text>
+                                          <text x={g.sPadL} y={g.sPadT-6} fill="var(--w55)" fontSize="11" letterSpacing="1.2" fontFamily="var(--font-ui)">THROTTLE</text>
                                           <path d={lapStripPaths.thAreaA} fill={tcA} fillOpacity={0.10}/>
                                           <path d={lapStripPaths.thA} stroke={tcA} strokeWidth={1.4} fill="none" strokeLinecap="round" strokeLinejoin="round" opacity={0.92}/>
                                           <path d={lapStripPaths.thB} stroke={tcB} strokeWidth={1.4} fill="none" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="4 3" opacity={0.55}/>
                                           <line x1={xPh} x2={xPh} y1={g.sPadT} y2={g.sPadT+g.ph} stroke="var(--w40)" strokeWidth={1} strokeDasharray="3 3"/>
                                         </svg>
-                                        <svg role="img" aria-label="Throttle and brake through the compared lap" viewBox={`0 0 ${g.sW} ${g.sH}`} preserveAspectRatio="none" style={{width:"100%",height:g.sH,display:"block",marginTop:6}}>
+                                        <svg role="img" aria-label="Throttle and brake through the compared lap" viewBox={`0 0 ${g.sW} ${g.sH}`} style={{width:"100%",height:g.sH,display:"block",marginTop:6}}>
                                           <line x1={g.sPadL} x2={g.sW-g.sPadR} y1={g.sPadT+g.ph} y2={g.sPadT+g.ph} stroke="var(--w08)"/>
-                                          <text x={g.sPadL+4} y={g.sPadT+8} fill="var(--w40)" fontSize="9" letterSpacing="1.2" fontFamily="var(--font-ui)">BRAKE</text>
+                                          <text x={g.sPadL} y={g.sPadT-6} fill="var(--w55)" fontSize="11" letterSpacing="1.2" fontFamily="var(--font-ui)">BRAKE</text>
                                           <path d={lapStripPaths.brAreaA} fill={tcA} fillOpacity={0.28}/>
                                           <path d={lapStripPaths.brAreaB} fill={tcB} fillOpacity={0.28}/>
                                           <path d={lapStripPaths.brA} stroke={tcA} strokeWidth={1} fill="none" opacity={0.8}/>
@@ -3797,8 +3926,9 @@ const LapComparePanel=memo(function LapComparePanel({openf1,telMeetingKey,allDri
 // mousemove updates re-render only this chart.
 const LapTimesChart=memo(function LapTimesChart({maxLap,yMin,yMax,race,visibleDrivers}){
   const[telLapHover,setTelLapHover]=useState(null); // {x,lap} or null
+  const[svgRef,svgW]=useWidth();
   return (()=>{
-                const W=800,H=280,padL=50,padR=20,padT=18,padB=34;
+                const W=svgW,H=280,padL=50,padR=20,padT=18,padB=34;
                 const plotW=W-padL-padR,plotH=H-padT-padB;
                 const xOf=l=>padL+((l-1)/Math.max(1,maxLap-1))*plotW;
                 const yOf=t=>padT+plotH-((Math.min(t,yMax)-yMin)/(yMax-yMin))*plotH;
@@ -3830,14 +3960,14 @@ const LapTimesChart=memo(function LapTimesChart({maxLap,yMin,yMax,race,visibleDr
                     <div style={{fontSize:15,fontWeight:700,marginBottom:4}}>Lap Times</div>
                     <div style={{fontSize:12,color:"var(--w35)",marginBottom:8}}>Lap-by-lap pace · low Y axis clipped to 5th-95th percentile · hover for crosshair readout · □ = pit stop</div>
                     {/* Race-control legend */}
-                    <div style={{display:"flex",gap:14,flexWrap:"wrap",marginBottom:14,fontSize:10,color:"var(--w50)"}}>
+                    <div style={{display:"flex",gap:14,flexWrap:"wrap",marginBottom:14,fontSize:11,color:"var(--w50)"}}>
                       <div style={{display:"flex",alignItems:"center",gap:6}}><div style={{width:14,height:8,background:"rgba(255,218,0,0.45)",borderRadius:2}}/><span>Safety Car</span></div>
                       <div style={{display:"flex",alignItems:"center",gap:6}}><div style={{width:14,height:8,background:"rgba(255,152,0,0.45)",borderRadius:2}}/><span>Virtual SC</span></div>
                       <div style={{display:"flex",alignItems:"center",gap:6}}><div style={{width:14,height:8,background:"rgba(214,40,40,0.55)",borderRadius:2}}/><span>Red Flag</span></div>
                       <div style={{display:"flex",alignItems:"center",gap:6}}><svg aria-hidden="true" width={14} height={8}><line x1={7} y1={0} x2={7} y2={8} stroke="rgba(255,200,0,0.7)" strokeWidth={1.5} strokeDasharray="2 2"/><circle cx={7} cy={2} r={2} fill="var(--yellow)"/></svg><span>Local yellow flag</span></div>
                     </div>
                     <div style={{position:"relative"}}>
-                      <svg role="img" aria-label="Lap times by lap for the selected drivers" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" style={{width:"100%",height:280,display:"block",touchAction:"pan-y"}} onPointerMove={onMove} onPointerLeave={()=>setTelLapHover(null)}>
+                      <svg role="img" ref={svgRef} aria-label="Lap times by lap for the selected drivers" viewBox={`0 0 ${W} ${H}`} style={{width:"100%",height:H,display:"block",touchAction:"pan-y"}} onPointerMove={onMove} onPointerLeave={()=>setTelLapHover(null)}>
                         {/* Race control bands — behind gridlines */}
                         {periods.map((p,i)=>{
                           const st=periodStyle[p.type];if(!st||!p.lapStart||!p.lapEnd)return null;
@@ -3847,7 +3977,7 @@ const LapTimesChart=memo(function LapTimesChart({maxLap,yMin,yMax,race,visibleDr
                               <rect x={x1} y={padT} width={Math.max(2,x2-x1)} height={plotH} fill={st.fill}/>
                               <line x1={x1} x2={x1} y1={padT} y2={padT+plotH} stroke={st.border} strokeWidth={1} strokeDasharray="2 2"/>
                               <line x1={x2} x2={x2} y1={padT} y2={padT+plotH} stroke={st.border} strokeWidth={1} strokeDasharray="2 2"/>
-                              <text x={(x1+x2)/2} y={padT+10} textAnchor="middle" fill={st.color} fontSize="9" fontWeight={700} fontFamily="var(--font-ui)" letterSpacing={1}>{st.label}</text>
+                              <text x={(x1+x2)/2} y={padT+10} textAnchor="middle" fill={st.color} fontSize="11" fontWeight={700} fontFamily="var(--font-ui)" letterSpacing={1}>{st.label}</text>
                             </g>
                           );
                         })}
@@ -3861,11 +3991,11 @@ const LapTimesChart=memo(function LapTimesChart({maxLap,yMin,yMax,race,visibleDr
                         {yTicks.map((v,i)=>(
                           <g key={i}>
                             <line x1={padL} x2={W-padR} y1={yOf(v)} y2={yOf(v)} stroke="var(--w06)"/>
-                            <text x={padL-8} y={yOf(v)+4} textAnchor="end" fill="var(--w40)" fontSize="10" fontFamily="var(--font-ui)">{fmtSec(v)}</text>
+                            <text x={padL-8} y={yOf(v)+4} textAnchor="end" fill="var(--w40)" fontSize="11" fontFamily="var(--font-ui)">{fmtSec(v)}</text>
                           </g>
                         ))}
                         {xTicks.map((l,i)=>(
-                          <text key={i} x={xOf(l)} y={H-padB+18} textAnchor="middle" fill={hoverLap===l?"var(--fg)":"var(--w45)"} fontWeight={hoverLap===l?600:400} fontSize="10" fontFamily="var(--font-ui)">L{l}</text>
+                          <text key={i} x={xOf(l)} y={H-padB+18} textAnchor="middle" fill={hoverLap===l?"var(--fg)":"var(--w45)"} fontWeight={hoverLap===l?600:400} fontSize="11" fontFamily="var(--font-ui)">L{l}</text>
                         ))}
                         {hoverLap&&(
                           <line x1={xOf(hoverLap)} x2={xOf(hoverLap)} y1={padT} y2={padT+plotH} stroke="var(--w25)" strokeWidth={1} strokeDasharray="3 3" pointerEvents="none"/>
@@ -3874,7 +4004,7 @@ const LapTimesChart=memo(function LapTimesChart({maxLap,yMin,yMax,race,visibleDr
                           <g pointerEvents="none">
                             <line x1={padL} x2={W-padR} y1={hoverYView} y2={hoverYView} stroke="var(--w22)" strokeWidth={1} strokeDasharray="3 3"/>
                             <rect x={padL-46} y={hoverYView-9} width={42} height={18} rx={3} fill="var(--panel-2)" stroke="var(--rule)" strokeWidth={0.6}/>
-                            <text x={padL-25} y={hoverYView+4} textAnchor="middle" fill="var(--green)" fontSize="10" fontFamily="var(--font-ui)" fontWeight={700}>{fmtLapTime(hoverTimeAtY)}</text>
+                            <text x={padL-25} y={hoverYView+4} textAnchor="middle" fill="var(--green)" fontSize="11" fontFamily="var(--font-ui)" fontWeight={700}>{fmtLapTime(hoverTimeAtY)}</text>
                           </g>
                         )}
                         {visibleDrivers.map(d=>{
@@ -3907,9 +4037,9 @@ const LapTimesChart=memo(function LapTimesChart({maxLap,yMin,yMax,race,visibleDr
                         const placeRight=leftPct<55;
                         return(
                           <div style={{position:"absolute",top:6,[placeRight?"left":"right"]:`${placeRight?leftPct+1.5:100-leftPct+1.5}%`,background:"var(--panel-2)",border:"1px solid var(--rule)",borderRadius:2,padding:"10px 12px",pointerEvents:"none",minWidth:200,boxShadow:"0 6px 18px -4px rgba(0,0,0,0.35)"}}>
-                            <div style={{fontSize:9,textTransform:"uppercase",letterSpacing:1.5,color:"var(--w40)",fontWeight:600,marginBottom:4}}>Lap {hoverLap}</div>
+                            <div style={{fontSize:11,textTransform:"uppercase",letterSpacing:1.5,color:"var(--w40)",fontWeight:600,marginBottom:4}}>Lap {hoverLap}</div>
                             {yellowLaps.includes(hoverLap)&&(
-                              <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:6,padding:"3px 7px",background:"rgba(255,200,0,0.10)",border:"1px solid rgba(255,200,0,0.35)",borderRadius:2,fontSize:9,fontWeight:700,color:"var(--yellow)",letterSpacing:0.5}}>
+                              <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:6,padding:"3px 7px",background:"rgba(255,200,0,0.10)",border:"1px solid rgba(255,200,0,0.35)",borderRadius:2,fontSize:11,fontWeight:700,color:"var(--yellow)",letterSpacing:0.5}}>
                                 <div style={{width:6,height:6,background:"var(--yellow)",borderRadius:"50%"}}/>YELLOW FLAG
                               </div>
                             )}
@@ -3958,7 +4088,7 @@ const TireStrategyPanel=memo(function TireStrategyPanel({race,maxLap,allDrivers,
                 }
                 return(
                   <div data-stint-card style={{background:"var(--w02)",border:"1px solid var(--w06)",borderRadius:2,padding:20,position:"relative"}}>
-                    <div style={{fontSize:15,fontWeight:700,marginBottom:4}}>Tire Strategy</div>
+                    <div style={{fontSize:15,fontWeight:700,marginBottom:4}}>Tyre Strategy</div>
                     <div style={{fontSize:12,color:"var(--w35)",marginBottom:16}}>Stints by compound — hover any segment for pace stats</div>
                     <div style={{display:"flex",flexDirection:"column",gap:6,position:"relative"}}>
                       {visibleDrivers.map(d=>{
@@ -3982,7 +4112,7 @@ const TireStrategyPanel=memo(function TireStrategyPanel({race,maxLap,allDrivers,
                                   <div key={i}
                                     onPointerEnter={(e)=>{const r=e.currentTarget.getBoundingClientRect();const card=e.currentTarget.closest('[data-stint-card]');if(!card)return;const cr=card.getBoundingClientRect();setTelStintHover({driverNumber:d.number,stintNumber:s.stintNumber,x:(r.left-cr.left)+r.width/2,y:(r.bottom-cr.top)});}}
                                     onPointerLeave={()=>setTelStintHover(null)}
-                                    style={{width:`${pct}%`,background:col,display:"flex",alignItems:"center",justifyContent:"center",fontSize:9,fontWeight:800,color:compoundInk(c),letterSpacing:0.5,borderRight:i<myStints.length-1?"2px solid rgba(0,0,0,0.4)":"none",cursor:"default",outline:isHovered?"2px solid var(--w55)":"none",outlineOffset:isHovered?-2:0,transition:"outline-color 0.12s"}}>
+                                    style={{width:`${pct}%`,background:col,display:"flex",alignItems:"center",justifyContent:"center",fontSize:11,fontWeight:800,color:compoundInk(c),letterSpacing:0.5,borderRight:i<myStints.length-1?"2px solid rgba(0,0,0,0.4)":"none",cursor:"default",outline:isHovered?"2px solid var(--w55)":"none",outlineOffset:isHovered?-2:0,transition:"outline-color 0.12s"}}>
                                     {pct>4?c[0]:""}
                                   </div>
                                 );
@@ -3992,7 +4122,7 @@ const TireStrategyPanel=memo(function TireStrategyPanel({race,maxLap,allDrivers,
                         );
                       })}
                     </div>
-                    <div style={{display:"flex",gap:14,marginTop:14,flexWrap:"wrap",fontSize:10,color:"var(--w50)"}}>
+                    <div style={{display:"flex",gap:14,marginTop:14,flexWrap:"wrap",fontSize:11,color:"var(--w50)"}}>
                       {Object.entries(COMPOUND_COLORS).filter(([k])=>k!=="UNKNOWN").map(([k,v])=>(
                         <div key={k} style={{display:"flex",alignItems:"center",gap:6}}>
                           <div style={{width:14,height:8,background:v,borderRadius:2}}/>
@@ -4008,7 +4138,7 @@ const TireStrategyPanel=memo(function TireStrategyPanel({race,maxLap,allDrivers,
                       return(
                         <div style={{position:"absolute",left:hovered.x,top:hovered.y+6,transform:"translateX(-50%)",background:"var(--panel-2)",border:`1px solid ${alpha(col,0x40)}`,borderRadius:2,padding:"12px 14px",pointerEvents:"none",minWidth:220,boxShadow:"0 6px 18px -4px rgba(0,0,0,0.35)",zIndex:10}}>
                           <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:10}}>
-                            <div style={{fontSize:9,fontWeight:800,letterSpacing:1.2,padding:"3px 8px",borderRadius:2,background:col,color:compoundInk(c)}}>{c}</div>
+                            <div style={{fontSize:11,fontWeight:800,letterSpacing:1.2,padding:"3px 8px",borderRadius:2,background:col,color:compoundInk(c)}}>{c}</div>
                             <div style={{fontSize:11,color:"var(--w70)",fontWeight:600}}>{driver.acronym} · Stint {stint.stintNumber}</div>
                           </div>
                           <div style={{display:"grid",gridTemplateColumns:"auto 1fr",gap:"5px 14px",fontSize:11}}>
@@ -4016,7 +4146,7 @@ const TireStrategyPanel=memo(function TireStrategyPanel({race,maxLap,allDrivers,
                             <div style={{fontWeight:600,fontVariantNumeric:"tabular-nums",fontFamily:"var(--font-data)"}}>L{stats.start} – L{stats.end} <span style={{color:"var(--w40)",fontWeight:400}}>({stats.lapsRun})</span></div>
                             {stint.tyreAge!=null&&(
                               <>
-                                <div style={{color:"var(--w40)"}}>Tire age</div>
+                                <div style={{color:"var(--w40)"}}>Tyre age</div>
                                 <div style={{fontWeight:600}}>{stint.tyreAge===0?"Fresh":`${stint.tyreAge} laps old`}</div>
                               </>
                             )}
@@ -4051,6 +4181,7 @@ const TireStrategyPanel=memo(function TireStrategyPanel({race,maxLap,allDrivers,
 // benchmark, heatmap and stint overlay because they all share the `analyzed`
 // stint statistics. Owns every tire-related hover/filter/selection state.
 const TireManagementPanel=memo(function TireManagementPanel({race,allDrivers,maxLap}){
+  const[svgRef,svgW]=useWidth();
   const[tireCompound,setTireCompound]=useState(null); // selected compound key for benchmark chart
   const[tireHover,setTireHover]=useState(null); // {key, x, y} for stint bar tooltip
   const[stintOverlay,setStintOverlay]=useState(()=>new Set()); // stint keys "driverNumber-stintNumber"
@@ -4120,7 +4251,7 @@ const TireManagementPanel=memo(function TireManagementPanel({race,allDrivers,max
 
                 return(
                   <div data-tire-card style={{background:"var(--w02)",border:"1px solid var(--w06)",borderRadius:2,padding:20,position:"relative"}}>
-                    <div style={{fontSize:15,fontWeight:700,marginBottom:4}}>Tire Management</div>
+                    <div style={{fontSize:15,fontWeight:700,marginBottom:4}}>Tyre Management</div>
                     <div style={{fontSize:12,color:"var(--w35)",marginBottom:20}}>Fuel-corrected tyre degradation &amp; compound benchmarks · lower = better tyre management</div>
 
                     {/* DEGRADATION CHART */}
@@ -4147,13 +4278,13 @@ const TireManagementPanel=memo(function TireManagementPanel({race,allDrivers,max
                             </div>
                             <div style={{display:"flex",alignItems:"center",gap:2,minWidth:0}}>
                               <div style={{width:2,height:9,background:inkify(driver.teamColour)||"var(--fg)",borderRadius:1,flexShrink:0}}/>
-                              <div style={{fontSize:9,fontWeight:700,letterSpacing:0.3,color:"var(--w75)",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{driver.acronym}</div>
+                              <div style={{fontSize:11,fontWeight:700,letterSpacing:0.3,color:"var(--w75)",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{driver.acronym}</div>
                             </div>
                           </div>
                         ))}
                       </div>
                       </div>
-                      <div style={{fontSize:10,color:"var(--w30)",marginTop:6,fontStyle:"italic"}}>Bar height = seconds lost per lap to the tyre, after the fuel correction (lower = better managed). Drivers sorted by best-managed stint.</div>
+                      <div style={{fontSize:11,color:"var(--w30)",marginTop:6,fontStyle:"italic"}}>Bar height = seconds lost per lap to the tyre, after the fuel correction (lower = better managed). Drivers sorted by best-managed stint.</div>
                       <HowComputed>Each stint's green-flag laps (no lap 1, in- or out-laps, safety-car or VSC laps, the restart lap, or laps over 107% of the driver's median) are fitted with a straight line, lap time against lap in stint. A car gets quicker as it burns fuel — about {FUEL_S_PER_LAP.toFixed(2)} s a lap, the usual rule of thumb for ~1.5 kg/lap at ~0.03 s/kg — which masks tyre wear, so that is added back. What's left is the tyre's cost per lap. Track evolution and traffic still leak in; read it as a ranking within the race, not an absolute.</HowComputed>
                     </div>
 
@@ -4170,7 +4301,7 @@ const TireManagementPanel=memo(function TireManagementPanel({race,allDrivers,max
                             const on=activeCompound===c;
                             return(
                               <button key={c} onClick={()=>setTireCompound(c)} style={{display:"flex",alignItems:"center",gap:6,padding:"5px 10px",borderRadius:2,border:`1px solid ${on?col:"var(--w08)"}`,background:on?`${alpha(col,0x22)}`:"var(--w02)",color:on?"var(--fg)":"var(--w55)",cursor:"pointer",fontSize:11,fontWeight:on?700:500,fontFamily:"var(--font-ui)"}}>
-                                <div style={{width:14,height:14,borderRadius:2,background:col,display:"flex",alignItems:"center",justifyContent:"center",fontSize:9,fontWeight:800,color:compoundInk(c)}}>{c[0]}</div>
+                                <div style={{width:14,height:14,borderRadius:2,background:col,display:"flex",alignItems:"center",justifyContent:"center",fontSize:11,fontWeight:800,color:compoundInk(c)}}>{c[0]}</div>
                                 <span style={{letterSpacing:0.5}}>{c[0]+c.slice(1).toLowerCase()}</span>
                               </button>
                             );
@@ -4187,22 +4318,22 @@ const TireManagementPanel=memo(function TireManagementPanel({race,allDrivers,max
                             const isHovered=tireHover?.key===key;
                             return(
                               <div key={key} style={{display:"flex",flexDirection:"column",alignItems:"center",gap:4,flex:"1 1 0",minWidth:0}}>
-                                <div style={{fontSize:9,fontWeight:700,color:isBest?"var(--green)":"var(--w50)",fontVariantNumeric:"tabular-nums",fontFamily:"var(--font-data)",whiteSpace:"nowrap"}}>{isBest?"FAST":`+${gap.toFixed(2)}`}</div>
+                                <div style={{fontSize:11,fontWeight:700,color:isBest?"var(--green)":"var(--w50)",fontVariantNumeric:"tabular-nums",fontFamily:"var(--font-data)",whiteSpace:"nowrap"}}>{isBest?"FAST":`+${gap.toFixed(2)}`}</div>
                                 <div
                                   onPointerEnter={(e)=>{const r=e.currentTarget.getBoundingClientRect();const card=e.currentTarget.closest('[data-tire-card]').getBoundingClientRect();setTireHover({key,x:(r.left-card.left)+r.width/2,y:(r.top-card.top)});}}
                                   onPointerLeave={()=>setTireHover(null)}
                                   style={{width:"100%",maxWidth:22,height:h,background:tc,borderRadius:0,cursor:"default",outline:isHovered?"1.5px solid var(--w70)":"none",outlineOffset:isHovered?-1:0}}
                                 />
                                 <div style={{textAlign:"center",minWidth:0,width:"100%"}}>
-                                  <div style={{fontSize:9,fontWeight:700,letterSpacing:0.3,color:isBest?"var(--green)":"var(--w75)",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{a.driver.acronym}</div>
-                                  <div style={{fontSize:8,color:"var(--w35)",fontVariantNumeric:"tabular-nums",fontFamily:"var(--font-data)"}}>S{a.stint.stintNumber}</div>
+                                  <div style={{fontSize:11,fontWeight:700,letterSpacing:0.3,color:isBest?"var(--green)":"var(--w75)",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{a.driver.acronym}</div>
+                                  <div style={{fontSize:11,color:"var(--w35)",fontVariantNumeric:"tabular-nums",fontFamily:"var(--font-data)"}}>S{a.stint.stintNumber}</div>
                                 </div>
                               </div>
                             );
                           })}
                         </div>
                         </div>
-                        <div style={{fontSize:10,color:"var(--w30)",marginTop:6,fontStyle:"italic"}}>Gap to the fastest stint average on this compound. Hover any bar for details.</div>
+                        <div style={{fontSize:11,color:"var(--w30)",marginTop:6,fontStyle:"italic"}}>Gap to the fastest stint average on this compound. Hover any bar for details.</div>
                       </div>
                     )}
 
@@ -4235,13 +4366,13 @@ const TireManagementPanel=memo(function TireManagementPanel({race,allDrivers,max
                           <div style={{overflowX:"auto"}}>
                             <div style={{display:"grid",gridTemplateColumns:`120px repeat(${compounds.length}, minmax(110px, 1fr))`,gap:4,minWidth:120+compounds.length*110}}>
                               {/* Header row */}
-                              <div style={{fontSize:10,textTransform:"uppercase",letterSpacing:0.8,color:"var(--w35)",fontWeight:600,padding:"6px 8px"}}>Driver</div>
+                              <div style={{fontSize:11,textTransform:"uppercase",letterSpacing:0.8,color:"var(--w35)",fontWeight:600,padding:"6px 8px"}}>Driver</div>
                               {compounds.map(c=>{
                                 const col=COMPOUND_COLORS[c]||"var(--ink-4)";
                                 return(
                                   <div key={c} style={{display:"flex",alignItems:"center",gap:6,padding:"6px 8px"}}>
-                                    <div style={{width:14,height:14,borderRadius:2,background:col,display:"flex",alignItems:"center",justifyContent:"center",fontSize:9,fontWeight:800,color:compoundInk(c)}}>{c[0]}</div>
-                                    <span style={{fontSize:10,textTransform:"uppercase",letterSpacing:0.8,color:"var(--w55)",fontWeight:600}}>{c[0]+c.slice(1).toLowerCase()}</span>
+                                    <div style={{width:14,height:14,borderRadius:2,background:col,display:"flex",alignItems:"center",justifyContent:"center",fontSize:11,fontWeight:800,color:compoundInk(c)}}>{c[0]}</div>
+                                    <span style={{fontSize:11,textTransform:"uppercase",letterSpacing:0.8,color:"var(--w55)",fontWeight:600}}>{c[0]+c.slice(1).toLowerCase()}</span>
                                   </div>
                                 );
                               })}
@@ -4252,7 +4383,7 @@ const TireManagementPanel=memo(function TireManagementPanel({race,allDrivers,max
                                     <div style={{width:3,height:14,background:inkify(driver.teamColour)||"var(--fg)",borderRadius:1,flexShrink:0}}/>
                                     <div style={{minWidth:0}}>
                                       <div style={{whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{driver.acronym}</div>
-                                      <div style={{fontSize:9,color:"var(--w40)",fontWeight:400,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{normTeam(driver.team||"")}</div>
+                                      <div style={{fontSize:11,color:"var(--w40)",fontWeight:400,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{normTeam(driver.team||"")}</div>
                                     </div>
                                   </div>
                                   {compounds.map(c=>{
@@ -4272,7 +4403,7 @@ const TireManagementPanel=memo(function TireManagementPanel({race,allDrivers,max
                                     return(
                                       <div key={c} className="heatmap-cell" style={{padding:"7px 9px",borderRadius:2,background:alpha(col,parseInt(bgAlpha,16)),border:`1px solid ${isBest?col:"var(--w04)"}`,position:"relative"}}>
                                         <div style={{fontSize:11,fontWeight:700,fontVariantNumeric:"tabular-nums",fontFamily:"var(--font-data)",color:isBest?"var(--fg)":"var(--w85)"}}>{fmtBest(t)}</div>
-                                        <div style={{fontSize:9,fontVariantNumeric:"tabular-nums",fontFamily:"var(--font-data)",color:isBest?col:"var(--w45)",fontWeight:isBest?700:500,marginTop:1,letterSpacing:0.3}}>{isBest?"FASTEST":`+${gap.toFixed(3)}`}</div>
+                                        <div style={{fontSize:11,fontVariantNumeric:"tabular-nums",fontFamily:"var(--font-data)",color:isBest?col:"var(--w45)",fontWeight:isBest?700:500,marginTop:1,letterSpacing:0.3}}>{isBest?"FASTEST":`+${gap.toFixed(3)}`}</div>
                                       </div>
                                     );
                                   })}
@@ -4280,7 +4411,7 @@ const TireManagementPanel=memo(function TireManagementPanel({race,allDrivers,max
                               ))}
                             </div>
                           </div>
-                          <div style={{fontSize:10,color:"var(--w30)",marginTop:8,fontStyle:"italic"}}>Cell color intensity scales with how close to that compound's fastest lap. Drivers sorted by overall best lap.</div>
+                          <div style={{fontSize:11,color:"var(--w30)",marginTop:8,fontStyle:"italic"}}>Cell color intensity scales with how close to that compound's fastest lap. Drivers sorted by overall best lap.</div>
                         </div>
                       );
                     })()}
@@ -4313,7 +4444,7 @@ const TireManagementPanel=memo(function TireManagementPanel({race,allDrivers,max
                       const sortedT=[...allT].sort((a,b)=>a-b);
                       const lo=sortedT[0]*0.995;
                       const hi=sortedT[Math.floor(sortedT.length*0.95)]*1.01;
-                      const W=800,H=240,padL=58,padR=20,padT=18,padB=34;
+                      const W=svgW,H=240,padL=58,padR=20,padT=18,padB=34;
                       const plotW=W-padL-padR,plotH=H-padT-padB;
                       const xOf=li=>padL+(maxLi>0?(li/maxLi)*plotW:0);
                       const yOf=t=>padT+plotH-((Math.min(t,hi)-lo)/(hi-lo))*plotH;
@@ -4354,16 +4485,16 @@ const TireManagementPanel=memo(function TireManagementPanel({race,allDrivers,max
                           {/* Selected stints — always visible */}
                           {selectedAnalyzed.length>0&&(
                             <div style={{display:"flex",gap:6,flexWrap:"wrap",marginBottom:10,padding:"8px 10px",background:"var(--w025)",border:"1px solid var(--w06)",borderRadius:2}}>
-                              <span style={{fontSize:9,textTransform:"uppercase",letterSpacing:1,color:"var(--w35)",fontWeight:600,alignSelf:"center",marginRight:4}}>Selected</span>
+                              <span style={{fontSize:11,textTransform:"uppercase",letterSpacing:1,color:"var(--w35)",fontWeight:600,alignSelf:"center",marginRight:4}}>Selected</span>
                               {selectedAnalyzed.map(a=>{
                                 const key=a.driver.number+"-"+a.stint.stintNumber;
                                 const col=COMPOUND_COLORS[a.compound]||"var(--ink-4)";
                                 const tc=inkify(a.driver.teamColour)||"var(--fg)";
                                 return(
-                                  <button className="chip" key={key} onClick={()=>togglePick(key)} title="Click to remove" style={{display:"flex",alignItems:"center",gap:5,padding:"3px 7px 3px 6px",borderRadius:2,border:`1px solid ${tc}`,background:`${alpha(tc,0x1a)}`,color:"var(--ink)",cursor:"pointer",fontSize:10,fontWeight:700,fontFamily:"var(--font-ui)"}}>
-                                    <div style={{width:11,height:11,borderRadius:2,background:col,display:"flex",alignItems:"center",justifyContent:"center",fontSize:8,fontWeight:800,color:compoundInk(a.compound)}}>{a.compound[0]}</div>
+                                  <button className="chip" key={key} onClick={()=>togglePick(key)} title="Click to remove" style={{display:"flex",alignItems:"center",gap:5,padding:"3px 7px 3px 6px",borderRadius:2,border:`1px solid ${tc}`,background:`${alpha(tc,0x1a)}`,color:"var(--ink)",cursor:"pointer",fontSize:11,fontWeight:700,fontFamily:"var(--font-ui)"}}>
+                                    <div style={{width:11,height:11,borderRadius:2,background:col,display:"flex",alignItems:"center",justifyContent:"center",fontSize:11,fontWeight:800,color:compoundInk(a.compound)}}>{a.compound[0]}</div>
                                     <span style={{letterSpacing:0.4}}>{a.driver.acronym}</span>
-                                    <span style={{fontSize:9,color:"var(--w55)",fontWeight:400}}>S{a.stint.stintNumber}</span>
+                                    <span style={{fontSize:11,color:"var(--w55)",fontWeight:400}}>S{a.stint.stintNumber}</span>
                                     <span style={{marginLeft:2,fontSize:11,color:"var(--w55)",lineHeight:1}}>×</span>
                                   </button>
                                 );
@@ -4372,15 +4503,15 @@ const TireManagementPanel=memo(function TireManagementPanel({race,allDrivers,max
                           )}
                           {/* Compound filter */}
                           <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:6,flexWrap:"wrap"}}>
-                            <span style={{fontSize:9,textTransform:"uppercase",letterSpacing:1,color:"var(--w30)",fontWeight:600,minWidth:54}}>Compound</span>
+                            <span style={{fontSize:11,textTransform:"uppercase",letterSpacing:1,color:"var(--w30)",fontWeight:600,minWidth:54}}>Compound</span>
                             <div style={{display:"flex",gap:5,flexWrap:"wrap"}}>
-                              <button onClick={()=>setOverlayCompoundFilter("ALL")} style={{padding:"3px 9px",borderRadius:2,border:`1px solid ${activeFilter==="ALL"?"var(--fg)":"var(--w08)"}`,background:activeFilter==="ALL"?"var(--w08)":"var(--w02)",color:activeFilter==="ALL"?"var(--fg)":"var(--w55)",cursor:"pointer",fontSize:10,fontWeight:activeFilter==="ALL"?700:500,fontFamily:"var(--font-ui)"}}>All <span style={{color:"var(--w40)",fontWeight:400,marginLeft:2}}>{analyzed.length}</span></button>
+                              <button onClick={()=>setOverlayCompoundFilter("ALL")} style={{padding:"3px 9px",borderRadius:2,border:`1px solid ${activeFilter==="ALL"?"var(--fg)":"var(--w08)"}`,background:activeFilter==="ALL"?"var(--w08)":"var(--w02)",color:activeFilter==="ALL"?"var(--fg)":"var(--w55)",cursor:"pointer",fontSize:11,fontWeight:activeFilter==="ALL"?700:500,fontFamily:"var(--font-ui)"}}>All <span style={{color:"var(--w40)",fontWeight:400,marginLeft:2}}>{analyzed.length}</span></button>
                               {availCompounds.map(c=>{
                                 const col=COMPOUND_COLORS[c]||"var(--ink-4)";
                                 const on=activeFilter===c;
                                 return(
-                                  <button key={c} onClick={()=>setOverlayCompoundFilter(c)} style={{display:"flex",alignItems:"center",gap:5,padding:"3px 9px",borderRadius:2,border:`1px solid ${on?col:"var(--w08)"}`,background:on?`${alpha(col,0x22)}`:"var(--w02)",color:on?"var(--fg)":"var(--w55)",cursor:"pointer",fontSize:10,fontWeight:on?700:500,fontFamily:"var(--font-ui)"}}>
-                                    <div style={{width:11,height:11,borderRadius:2,background:col,display:"flex",alignItems:"center",justifyContent:"center",fontSize:8,fontWeight:800,color:compoundInk(c)}}>{c[0]}</div>
+                                  <button key={c} onClick={()=>setOverlayCompoundFilter(c)} style={{display:"flex",alignItems:"center",gap:5,padding:"3px 9px",borderRadius:2,border:`1px solid ${on?col:"var(--w08)"}`,background:on?`${alpha(col,0x22)}`:"var(--w02)",color:on?"var(--fg)":"var(--w55)",cursor:"pointer",fontSize:11,fontWeight:on?700:500,fontFamily:"var(--font-ui)"}}>
+                                    <div style={{width:11,height:11,borderRadius:2,background:col,display:"flex",alignItems:"center",justifyContent:"center",fontSize:11,fontWeight:800,color:compoundInk(c)}}>{c[0]}</div>
                                     <span>{c[0]+c.slice(1).toLowerCase()}</span>
                                     <span style={{color:"var(--w40)",fontWeight:400}}>{compoundCounts[c]}</span>
                                   </button>
@@ -4390,14 +4521,14 @@ const TireManagementPanel=memo(function TireManagementPanel({race,allDrivers,max
                           </div>
                           {/* Driver filter */}
                           <div style={{display:"flex",alignItems:"flex-start",gap:6,marginBottom:8,flexWrap:"wrap"}}>
-                            <span style={{fontSize:9,textTransform:"uppercase",letterSpacing:1,color:"var(--w30)",fontWeight:600,minWidth:54,paddingTop:4}}>Driver</span>
+                            <span style={{fontSize:11,textTransform:"uppercase",letterSpacing:1,color:"var(--w30)",fontWeight:600,minWidth:54,paddingTop:4}}>Driver</span>
                             <div style={{display:"flex",gap:4,flexWrap:"wrap"}}>
-                              <button onClick={()=>setOverlayDriverFilter("ALL")} style={{padding:"3px 9px",borderRadius:2,border:`1px solid ${activeDriverFilter==="ALL"?"var(--fg)":"var(--w08)"}`,background:activeDriverFilter==="ALL"?"var(--w08)":"var(--w02)",color:activeDriverFilter==="ALL"?"var(--fg)":"var(--w55)",cursor:"pointer",fontSize:10,fontWeight:activeDriverFilter==="ALL"?700:500,fontFamily:"var(--font-ui)"}}>All <span style={{color:"var(--w40)",fontWeight:400,marginLeft:2}}>{driverFilterOptions.length}</span></button>
+                              <button onClick={()=>setOverlayDriverFilter("ALL")} style={{padding:"3px 9px",borderRadius:2,border:`1px solid ${activeDriverFilter==="ALL"?"var(--fg)":"var(--w08)"}`,background:activeDriverFilter==="ALL"?"var(--w08)":"var(--w02)",color:activeDriverFilter==="ALL"?"var(--fg)":"var(--w55)",cursor:"pointer",fontSize:11,fontWeight:activeDriverFilter==="ALL"?700:500,fontFamily:"var(--font-ui)"}}>All <span style={{color:"var(--w40)",fontWeight:400,marginLeft:2}}>{driverFilterOptions.length}</span></button>
                               {driverFilterOptions.map(d=>{
                                 const on=activeDriverFilter===d.number;
                                 const tc=inkify(d.teamColour)||"var(--fg)";
                                 return(
-                                  <button key={d.number} onClick={()=>setOverlayDriverFilter(d.number)} style={{display:"flex",alignItems:"center",gap:4,padding:"3px 8px",borderRadius:2,border:`1px solid ${on?tc:"var(--w08)"}`,background:on?`${alpha(tc,0x22)}`:"var(--w02)",color:on?"var(--fg)":"var(--w55)",cursor:"pointer",fontSize:10,fontWeight:on?700:500,fontFamily:"var(--font-ui)"}}>
+                                  <button key={d.number} onClick={()=>setOverlayDriverFilter(d.number)} style={{display:"flex",alignItems:"center",gap:4,padding:"3px 8px",borderRadius:2,border:`1px solid ${on?tc:"var(--w08)"}`,background:on?`${alpha(tc,0x22)}`:"var(--w02)",color:on?"var(--fg)":"var(--w55)",cursor:"pointer",fontSize:11,fontWeight:on?700:500,fontFamily:"var(--font-ui)"}}>
                                     <div style={{width:2,height:10,background:tc,borderRadius:1}}/>
                                     <span style={{letterSpacing:0.4}}>{d.acronym}</span>
                                     <span style={{color:"var(--w40)",fontWeight:400}}>{driverStintCounts[d.number]}</span>
@@ -4414,23 +4545,23 @@ const TireManagementPanel=memo(function TireManagementPanel({race,allDrivers,max
                               const tc=inkify(a.driver.teamColour)||"var(--fg)";
                               const atMax=selectedKeys.size>=4;
                               return(
-                                <button className="chip" key={key} disabled={atMax} onClick={()=>togglePick(key)} style={{display:"flex",alignItems:"center",gap:5,padding:"3px 7px",borderRadius:2,border:"1px solid var(--w08)",background:"var(--w02)",color:"var(--w55)",cursor:atMax?"not-allowed":"pointer",fontSize:10,fontWeight:500,fontFamily:"var(--font-ui)",opacity:atMax?0.4:1}}>
-                                  <div style={{width:11,height:11,borderRadius:2,background:col,display:"flex",alignItems:"center",justifyContent:"center",fontSize:8,fontWeight:800,color:compoundInk(a.compound)}}>{a.compound[0]}</div>
+                                <button className="chip" key={key} disabled={atMax} onClick={()=>togglePick(key)} style={{display:"flex",alignItems:"center",gap:5,padding:"3px 7px",borderRadius:2,border:"1px solid var(--w08)",background:"var(--w02)",color:"var(--w55)",cursor:atMax?"not-allowed":"pointer",fontSize:11,fontWeight:500,fontFamily:"var(--font-ui)",opacity:atMax?0.4:1}}>
+                                  <div style={{width:11,height:11,borderRadius:2,background:col,display:"flex",alignItems:"center",justifyContent:"center",fontSize:11,fontWeight:800,color:compoundInk(a.compound)}}>{a.compound[0]}</div>
                                   <span style={{letterSpacing:0.4,color:tc,fontWeight:600}}>{a.driver.acronym}</span>
-                                  <span style={{fontSize:9,color:"var(--w40)",fontWeight:400}}>S{a.stint.stintNumber}</span>
+                                  <span style={{fontSize:11,color:"var(--w40)",fontWeight:400}}>S{a.stint.stintNumber}</span>
                                 </button>
                               );
                             })}
                           </div>
                           <div style={{position:"relative"}}>
-                            <svg role="img" aria-label="Tyre degradation: lap-time loss per lap of each stint" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" style={{width:"100%",height:240,display:"block",touchAction:"pan-y"}} onPointerMove={onMove} onPointerLeave={()=>setOverlayHover(null)}>
+                            <svg role="img" ref={svgRef} aria-label="Tyre degradation: lap-time loss per lap of each stint" viewBox={`0 0 ${W} ${H}`} style={{width:"100%",height:H,display:"block",touchAction:"pan-y"}} onPointerMove={onMove} onPointerLeave={()=>setOverlayHover(null)}>
                               {yTicks.map((v,i)=>(
                                 <g key={i}>
                                   <line x1={padL} x2={W-padR} y1={yOf(v)} y2={yOf(v)} stroke="var(--w06)"/>
-                                  <text x={padL-8} y={yOf(v)+4} textAnchor="end" fill="var(--w40)" fontSize="10" fontFamily="var(--font-ui)">{(()=>{const m=Math.floor(v/60);const r=(v%60).toFixed(1);return `${m}:${r.padStart(4,"0")}`;})()}</text>
+                                  <text x={padL-8} y={yOf(v)+4} textAnchor="end" fill="var(--w40)" fontSize="11" fontFamily="var(--font-ui)">{(()=>{const m=Math.floor(v/60);const r=(v%60).toFixed(1);return `${m}:${r.padStart(4,"0")}`;})()}</text>
                                 </g>
                               ))}
-                              {xTicks.map((l,i)=>(<text key={i} x={xOf(l)} y={H-padB+18} textAnchor="middle" fill={hLi===l?"var(--fg)":"var(--w45)"} fontWeight={hLi===l?600:400} fontSize="10" fontFamily="var(--font-ui)">+{l}</text>))}
+                              {xTicks.map((l,i)=>(<text key={i} x={xOf(l)} y={H-padB+18} textAnchor="middle" fill={hLi===l?"var(--fg)":"var(--w45)"} fontWeight={hLi===l?600:400} fontSize="11" fontFamily="var(--font-ui)">+{l}</text>))}
                               {hLi!==null&&(<line x1={xOf(hLi)} x2={xOf(hLi)} y1={padT} y2={padT+plotH} stroke="var(--w25)" strokeWidth={1} strokeDasharray="3 3" pointerEvents="none"/>)}
                               {series.map(s=>{
                                 if(s.points.length<2)return null;
@@ -4455,7 +4586,7 @@ const TireManagementPanel=memo(function TireManagementPanel({race,allDrivers,max
                               const placeRight=leftPct<55;
                               return(
                                 <div style={{position:"absolute",top:6,[placeRight?"left":"right"]:`${placeRight?leftPct+1.5:100-leftPct+1.5}%`,background:"var(--panel-2)",border:"1px solid var(--rule)",borderRadius:2,padding:"10px 12px",pointerEvents:"none",minWidth:200,boxShadow:"0 6px 18px -4px rgba(0,0,0,0.35)"}}>
-                                  <div style={{fontSize:9,textTransform:"uppercase",letterSpacing:1.5,color:"var(--w40)",fontWeight:600,marginBottom:8,fontVariantNumeric:"tabular-nums",fontFamily:"var(--font-data)"}}>Stint lap +{hLi}</div>
+                                  <div style={{fontSize:11,textTransform:"uppercase",letterSpacing:1.5,color:"var(--w40)",fontWeight:600,marginBottom:8,fontVariantNumeric:"tabular-nums",fontFamily:"var(--font-data)"}}>Stint lap +{hLi}</div>
                                   {rows.map(r=>(
                                     <div key={r.key} style={{display:"flex",alignItems:"center",gap:8,marginBottom:4,fontSize:11}}>
                                       <div style={{width:10,height:10,borderRadius:2,background:COMPOUND_COLORS[r.compound]||"var(--ink-4)"}}/>
@@ -4468,7 +4599,7 @@ const TireManagementPanel=memo(function TireManagementPanel({race,allDrivers,max
                               );
                             })()}
                           </div>
-                          <div style={{fontSize:10,color:"var(--w30)",marginTop:6,fontStyle:"italic"}}>X axis = lap number within each stint. Steeper rising lines = faster degradation.</div>
+                          <div style={{fontSize:11,color:"var(--w30)",marginTop:6,fontStyle:"italic"}}>X axis = lap number within each stint. Steeper rising lines = faster degradation.</div>
                         </div>
                       );
                     })()}
@@ -4477,7 +4608,7 @@ const TireManagementPanel=memo(function TireManagementPanel({race,allDrivers,max
                     {hoveredEntry&&(
                       <div style={{position:"absolute",left:tireHover.x,top:tireHover.y-90,transform:"translateX(-50%)",background:"var(--panel-2)",border:`1px solid ${COMPOUND_COLORS[hoveredEntry.compound]||"var(--ink-4)"}40`,borderRadius:2,padding:"10px 12px",pointerEvents:"none",minWidth:220,boxShadow:"0 6px 18px -4px rgba(0,0,0,0.35)",zIndex:10}}>
                         <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:8}}>
-                          <div style={{fontSize:9,fontWeight:800,letterSpacing:1.2,padding:"3px 8px",borderRadius:2,background:COMPOUND_COLORS[hoveredEntry.compound],color:compoundInk(hoveredEntry.compound)}}>{hoveredEntry.compound}</div>
+                          <div style={{fontSize:11,fontWeight:800,letterSpacing:1.2,padding:"3px 8px",borderRadius:2,background:COMPOUND_COLORS[hoveredEntry.compound],color:compoundInk(hoveredEntry.compound)}}>{hoveredEntry.compound}</div>
                           <div style={{fontSize:11,color:"var(--w70)",fontWeight:600}}>{hoveredEntry.driver.acronym} · Stint {hoveredEntry.stint.stintNumber}</div>
                         </div>
                         <div style={{display:"grid",gridTemplateColumns:"auto 1fr",gap:"5px 14px",fontSize:11}}>
@@ -4504,8 +4635,9 @@ const TireManagementPanel=memo(function TireManagementPanel({race,allDrivers,max
 // ─── Position Evolution panel — owns the hover crosshair/tooltip state.
 const PositionChartPanel=memo(function PositionChartPanel({maxLap,visibleDrivers,race}){
   const[telPosHover,setTelPosHover]=useState(null); // {x,lap} or null
+  const[svgRef,svgW]=useWidth();
   return (()=>{
-                const W=800,H=280,padL=44,padR=20,padT=18,padB=34;
+                const W=svgW,H=280,padL=44,padR=20,padT=18,padB=34;
                 const plotW=W-padL-padR,plotH=H-padT-padB;
                 const totalPositions=22;
                 const xOf=l=>padL+((l-1)/Math.max(1,maxLap-1))*plotW;
@@ -4531,7 +4663,7 @@ const PositionChartPanel=memo(function PositionChartPanel({maxLap,visibleDrivers
                     <div style={{fontSize:15,fontWeight:700,marginBottom:4}}>Position by Lap</div>
                     <div style={{fontSize:12,color:"var(--w35)",marginBottom:16}}>Lines cross at overtakes — flat clusters = safety car, sharp drops = pit stops</div>
                     <div style={{position:"relative"}}>
-                      <svg role="img" aria-label="Race position by lap for the selected drivers" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" style={{width:"100%",height:280,display:"block",touchAction:"pan-y"}} onPointerMove={onMove} onPointerLeave={()=>setTelPosHover(null)}>
+                      <svg role="img" ref={svgRef} aria-label="Race position by lap for the selected drivers" viewBox={`0 0 ${W} ${H}`} style={{width:"100%",height:H,display:"block",touchAction:"pan-y"}} onPointerMove={onMove} onPointerLeave={()=>setTelPosHover(null)}>
                         {periods.map((p,i)=>{
                           const st=periodStyle[p.type];if(!st||!p.lapStart||!p.lapEnd)return null;
                           const x1=xOf(p.lapStart);const x2=xOf(Math.max(p.lapStart,p.lapEnd));
@@ -4540,18 +4672,18 @@ const PositionChartPanel=memo(function PositionChartPanel({maxLap,visibleDrivers
                               <rect x={x1} y={padT} width={Math.max(2,x2-x1)} height={plotH} fill={st.fill}/>
                               <line x1={x1} x2={x1} y1={padT} y2={padT+plotH} stroke={st.border} strokeWidth={1} strokeDasharray="2 2"/>
                               <line x1={x2} x2={x2} y1={padT} y2={padT+plotH} stroke={st.border} strokeWidth={1} strokeDasharray="2 2"/>
-                              <text x={(x1+x2)/2} y={padT+10} textAnchor="middle" fill={st.color} fontSize="9" fontWeight={700} fontFamily="var(--font-ui)" letterSpacing={1}>{st.label}</text>
+                              <text x={(x1+x2)/2} y={padT+10} textAnchor="middle" fill={st.color} fontSize="11" fontWeight={700} fontFamily="var(--font-ui)" letterSpacing={1}>{st.label}</text>
                             </g>
                           );
                         })}
                         {yTicks.map(p=>(
                           <g key={p}>
                             <line x1={padL} x2={W-padR} y1={yOf(p)} y2={yOf(p)} stroke="var(--w05)"/>
-                            <text x={padL-8} y={yOf(p)+4} textAnchor="end" fill="var(--w40)" fontSize="10" fontFamily="var(--font-ui)">P{p}</text>
+                            <text x={padL-8} y={yOf(p)+4} textAnchor="end" fill="var(--w40)" fontSize="11" fontFamily="var(--font-ui)">P{p}</text>
                           </g>
                         ))}
                         {xTicks.map((l,i)=>(
-                          <text key={i} x={xOf(l)} y={H-padB+18} textAnchor="middle" fill={hoverLap===l?"var(--fg)":"var(--w45)"} fontWeight={hoverLap===l?600:400} fontSize="10" fontFamily="var(--font-ui)">L{l}</text>
+                          <text key={i} x={xOf(l)} y={H-padB+18} textAnchor="middle" fill={hoverLap===l?"var(--fg)":"var(--w45)"} fontWeight={hoverLap===l?600:400} fontSize="11" fontFamily="var(--font-ui)">L{l}</text>
                         ))}
                         {hoverLap&&(
                           <line x1={xOf(hoverLap)} x2={xOf(hoverLap)} y1={padT} y2={padT+plotH} stroke="var(--w25)" strokeWidth={1} strokeDasharray="3 3" pointerEvents="none"/>
@@ -4582,7 +4714,7 @@ const PositionChartPanel=memo(function PositionChartPanel({maxLap,visibleDrivers
                         const placeRight=leftPct<55;
                         return(
                           <div style={{position:"absolute",top:6,[placeRight?"left":"right"]:`${placeRight?leftPct+1.5:100-leftPct+1.5}%`,background:"var(--panel-2)",border:"1px solid var(--rule)",borderRadius:2,padding:"10px 12px",pointerEvents:"none",minWidth:180,boxShadow:"0 6px 18px -4px rgba(0,0,0,0.35)"}}>
-                            <div style={{fontSize:9,textTransform:"uppercase",letterSpacing:1.5,color:"var(--w40)",fontWeight:600,marginBottom:8}}>Lap {hoverLap}</div>
+                            <div style={{fontSize:11,textTransform:"uppercase",letterSpacing:1.5,color:"var(--w40)",fontWeight:600,marginBottom:8}}>Lap {hoverLap}</div>
                             {rows.map(r=>(
                               <div key={r.acronym} style={{display:"flex",alignItems:"center",gap:8,marginBottom:4,fontSize:11}}>
                                 <div style={{width:18,color:"var(--w45)",fontWeight:600,fontVariantNumeric:"tabular-nums",fontFamily:"var(--font-data)"}}>P{r.pos}</div>
@@ -4602,6 +4734,7 @@ const PositionChartPanel=memo(function PositionChartPanel({maxLap,visibleDrivers
 // ─── Race Gap delta panel — owns the A/B pickers and hover crosshair; the
 // cumulative per-lap delta series is memoized so hovers skip the rebuild.
 const DeltaChartPanel=memo(function DeltaChartPanel({allDrivers,maxLap,race}){
+  const[svgRef,svgW]=useWidth();
   const[deltaA,setDeltaA]=useState(null); // delta-line driver A (acronym)
   const[deltaB,setDeltaB]=useState(null); // delta-line driver B (acronym)
   const[deltaHover,setDeltaHover]=useState(null); // {lap}
@@ -4642,7 +4775,7 @@ const DeltaChartPanel=memo(function DeltaChartPanel({allDrivers,maxLap,race}){
                 const yMax=Math.max(...deltas.map(p=>p.delta));
                 const yPad=Math.max(2,(yMax-yMin)*0.15);
                 const yLo=yMin-yPad,yHi=yMax+yPad;
-                const W=800,H=240,padL=58,padR=20,padT=18,padB=34;
+                const W=svgW,H=240,padL=58,padR=20,padT=18,padB=34;
                 const plotW=W-padL-padR,plotH=H-padT-padB;
                 const xOf=l=>padL+((l-1)/Math.max(1,maxLap-1))*plotW;
                 const yOf=v=>padT+plotH-((v-yLo)/(yHi-yLo))*plotH;
@@ -4670,28 +4803,28 @@ const DeltaChartPanel=memo(function DeltaChartPanel({allDrivers,maxLap,race}){
                     <div style={{fontSize:12,color:"var(--w35)",marginBottom:14}}>Cumulative race-time delta per lap · positive = <span style={{color:tcA}}>{drA.acronym}</span> slower than <span style={{color:tcB}}>{drB.acronym}</span>, negative = ahead</div>
                     <div style={{display:"flex",gap:14,marginBottom:14,flexWrap:"wrap"}}>
                       <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
-                        <span style={{fontSize:10,color:"var(--w40)",textTransform:"uppercase",letterSpacing:1}}>A</span>
+                        <span style={{fontSize:11,color:"var(--w40)",textTransform:"uppercase",letterSpacing:1}}>A</span>
                         {usable.map(d=>{const on=d.acronym===acrA;const dc=inkify(d.teamColour)||"var(--fg)";return(
-                          <button key={"a-"+d.acronym} onClick={()=>setDeltaA(d.acronym)} style={{padding:"3px 8px",borderRadius:2,border:`1px solid ${on?dc:"var(--w08)"}`,background:on?`${alpha(dc,0x1a)}`:"var(--w02)",color:on?"var(--fg)":"var(--w55)",cursor:"pointer",fontSize:10,fontWeight:on?700:500,fontFamily:"var(--font-ui)",letterSpacing:0.4}}>{d.acronym}</button>
+                          <button key={"a-"+d.acronym} onClick={()=>setDeltaA(d.acronym)} style={{padding:"3px 8px",borderRadius:2,border:`1px solid ${on?dc:"var(--w08)"}`,background:on?`${alpha(dc,0x1a)}`:"var(--w02)",color:on?"var(--fg)":"var(--w55)",cursor:"pointer",fontSize:11,fontWeight:on?700:500,fontFamily:"var(--font-ui)",letterSpacing:0.4}}>{d.acronym}</button>
                         );})}
                       </div>
                       <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
-                        <span style={{fontSize:10,color:"var(--w40)",textTransform:"uppercase",letterSpacing:1}}>B</span>
+                        <span style={{fontSize:11,color:"var(--w40)",textTransform:"uppercase",letterSpacing:1}}>B</span>
                         {usable.map(d=>{const on=d.acronym===acrB;const dc=inkify(d.teamColour)||"var(--fg)";return(
-                          <button key={"b-"+d.acronym} onClick={()=>setDeltaB(d.acronym)} style={{padding:"3px 8px",borderRadius:2,border:`1px solid ${on?dc:"var(--w08)"}`,background:on?`${alpha(dc,0x1a)}`:"var(--w02)",color:on?"var(--fg)":"var(--w55)",cursor:"pointer",fontSize:10,fontWeight:on?700:500,fontFamily:"var(--font-ui)",letterSpacing:0.4}}>{d.acronym}</button>
+                          <button key={"b-"+d.acronym} onClick={()=>setDeltaB(d.acronym)} style={{padding:"3px 8px",borderRadius:2,border:`1px solid ${on?dc:"var(--w08)"}`,background:on?`${alpha(dc,0x1a)}`:"var(--w02)",color:on?"var(--fg)":"var(--w55)",cursor:"pointer",fontSize:11,fontWeight:on?700:500,fontFamily:"var(--font-ui)",letterSpacing:0.4}}>{d.acronym}</button>
                         );})}
                       </div>
                     </div>
                     <div style={{position:"relative"}}>
-                      <svg role="img" aria-label="Gap to the leader by lap for the selected drivers" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" style={{width:"100%",height:240,display:"block",touchAction:"pan-y"}} onPointerMove={onMove} onPointerLeave={()=>setDeltaHover(null)}>
+                      <svg role="img" ref={svgRef} aria-label="Gap to the leader by lap for the selected drivers" viewBox={`0 0 ${W} ${H}`} style={{width:"100%",height:H,display:"block",touchAction:"pan-y"}} onPointerMove={onMove} onPointerLeave={()=>setDeltaHover(null)}>
                         {periods.map((p,i)=>{const st=periodStyle[p.type];if(!st||!p.lapStart||!p.lapEnd)return null;const x1=xOf(p.lapStart);const x2=xOf(Math.max(p.lapStart,p.lapEnd));return(<rect key={i} x={x1} y={padT} width={Math.max(2,x2-x1)} height={plotH} fill={st.fill}/>);})}
                         {yTicks.map((v,i)=>(
                           <g key={i}>
                             <line x1={padL} x2={W-padR} y1={yOf(v)} y2={yOf(v)} stroke={v===0?"var(--w35)":"var(--w06)"} strokeWidth={v===0?1.2:1} strokeDasharray={v===0?"":""}/>
-                            <text x={padL-8} y={yOf(v)+4} textAnchor="end" fill={v===0?"var(--w65)":"var(--w40)"} fontSize="10" fontFamily="var(--font-ui)" fontWeight={v===0?600:400}>{(v>=0?"+":"")+v.toFixed(1)}s</text>
+                            <text x={padL-8} y={yOf(v)+4} textAnchor="end" fill={v===0?"var(--w65)":"var(--w40)"} fontSize="11" fontFamily="var(--font-ui)" fontWeight={v===0?600:400}>{(v>=0?"+":"")+v.toFixed(1)}s</text>
                           </g>
                         ))}
-                        {xTicks.map((l,i)=>(<text key={i} x={xOf(l)} y={H-padB+18} textAnchor="middle" fill={hoverLap===l?"var(--fg)":"var(--w45)"} fontWeight={hoverLap===l?600:400} fontSize="10" fontFamily="var(--font-ui)">L{l}</text>))}
+                        {xTicks.map((l,i)=>(<text key={i} x={xOf(l)} y={H-padB+18} textAnchor="middle" fill={hoverLap===l?"var(--fg)":"var(--w45)"} fontWeight={hoverLap===l?600:400} fontSize="11" fontFamily="var(--font-ui)">L{l}</text>))}
                         {hoverLap&&(<line x1={xOf(hoverLap)} x2={xOf(hoverLap)} y1={padT} y2={padT+plotH} stroke="var(--w25)" strokeWidth={1} strokeDasharray="3 3" pointerEvents="none"/>)}
                         {/* Filled area between line and zero */}
                         {(()=>{
@@ -4716,11 +4849,11 @@ const DeltaChartPanel=memo(function DeltaChartPanel({allDrivers,maxLap,race}){
                         const absGap=Math.abs(p.delta);
                         return(
                           <div style={{position:"absolute",top:6,[placeRight?"left":"right"]:`${placeRight?leftPct+1.5:100-leftPct+1.5}%`,background:"var(--panel-2)",border:"1px solid var(--rule)",borderRadius:2,padding:"10px 12px",pointerEvents:"none",minWidth:180,boxShadow:"0 6px 18px -4px rgba(0,0,0,0.35)"}}>
-                            <div style={{fontSize:9,textTransform:"uppercase",letterSpacing:1.5,color:"var(--w40)",fontWeight:600,marginBottom:8}}>Lap {hoverLap}</div>
+                            <div style={{fontSize:11,textTransform:"uppercase",letterSpacing:1.5,color:"var(--w40)",fontWeight:600,marginBottom:8}}>Lap {hoverLap}</div>
                             <div style={{display:"flex",alignItems:"center",gap:8,marginBottom:6,fontSize:11}}>
                               <div style={{width:3,height:11,background:aheadCol,borderRadius:1}}/>
                               <div style={{flex:1,fontWeight:700}}>{ahead.acronym}</div>
-                              <div style={{fontSize:10,color:"var(--w50)"}}>ahead</div>
+                              <div style={{fontSize:11,color:"var(--w50)"}}>ahead</div>
                             </div>
                             <div style={{fontSize:18,fontWeight:800,fontVariantNumeric:"tabular-nums",fontFamily:"var(--font-data)",color:aheadCol,letterSpacing:-0.5}}>{absGap.toFixed(3)}s</div>
                           </div>
@@ -4734,6 +4867,7 @@ const DeltaChartPanel=memo(function DeltaChartPanel({allDrivers,maxLap,race}){
 // ─── Speed Trace panel — owns its driver picks and hover crosshair so 60Hz
 // mousemove updates re-render only this panel.
 const SpeedTracePanel=memo(function SpeedTracePanel({allDrivers}){
+  const[svgRef,svgW]=useWidth();
   const[telTraceSel,setTelTraceSel]=useState(()=>new Set()); // acronyms selected for speed trace
   const[telTraceHover,setTelTraceHover]=useState(null); // {dist} or null
                 const traceable=useMemo(()=>allDrivers.filter(d=>d.fastLapTrace&&d.fastLapTrace.trace&&d.fastLapTrace.trace.length>0),[allDrivers]);
@@ -4764,7 +4898,7 @@ const SpeedTracePanel=memo(function SpeedTracePanel({allDrivers}){
                 const allSpeed=normalized.flatMap(n=>n.points.map(p=>p.s));
                 const maxSpeed=Math.max(10,...allSpeed)*1.05;
                 const minSpeed=Math.min(30,...allSpeed)*0.92;
-                const W=800,H=280,padL=58,padR=20,padT=18,padB=34;
+                const W=svgW,H=280,padL=58,padR=20,padT=18,padB=34;
                 const plotW=W-padL-padR,plotH=H-padT-padB;
                 const xOf=pct=>padL+pct*plotW;
                 const yOf=s=>padT+plotH-((s-minSpeed)/(maxSpeed-minSpeed))*plotH;
@@ -4799,21 +4933,21 @@ const SpeedTracePanel=memo(function SpeedTracePanel({allDrivers}){
                           <button className="chip" aria-pressed={on} key={d.acronym} onClick={()=>toggle(d.acronym)} style={{display:"flex",alignItems:"center",gap:6,padding:"5px 10px",borderRadius:2,border:`1px solid ${on?tc:"var(--w08)"}`,background:on?`${alpha(tc,0x1a)}`:"var(--w02)",color:on?"var(--fg)":"var(--w55)",cursor:"pointer",fontSize:11,fontWeight:on?700:500,fontFamily:"var(--font-ui)"}}>
                             <div style={{width:3,height:11,background:tc,borderRadius:1,opacity:on?1:0.5}}/>
                             <span style={{letterSpacing:0.5}}>{d.acronym}</span>
-                            <span style={{fontSize:9,color:"var(--w40)",fontWeight:400,fontVariantNumeric:"tabular-nums",fontFamily:"var(--font-data)"}}>{d.fastLapTrace.lapTime.toFixed(3)}s</span>
+                            <span style={{fontSize:11,color:"var(--w40)",fontWeight:400,fontVariantNumeric:"tabular-nums",fontFamily:"var(--font-data)"}}>{d.fastLapTrace.lapTime.toFixed(3)}s</span>
                           </button>
                         );
                       })}
                     </div>
                     <div style={{position:"relative"}}>
-                      <svg role="img" aria-label="Speed against distance on each driver's fastest lap" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" style={{width:"100%",height:280,display:"block",touchAction:"pan-y"}} onPointerMove={onMove} onPointerLeave={()=>setTelTraceHover(null)}>
+                      <svg role="img" ref={svgRef} aria-label="Speed against distance on each driver's fastest lap" viewBox={`0 0 ${W} ${H}`} style={{width:"100%",height:H,display:"block",touchAction:"pan-y"}} onPointerMove={onMove} onPointerLeave={()=>setTelTraceHover(null)}>
                         {yTicks.map(v=>(
                           <g key={v}>
                             <line x1={padL} x2={W-padR} y1={yOf(v)} y2={yOf(v)} stroke="var(--w06)"/>
-                            <text x={padL-8} y={yOf(v)+4} textAnchor="end" fill="var(--w40)" fontSize="10" fontFamily="var(--font-ui)">{v} km/h</text>
+                            <text x={padL-8} y={yOf(v)+4} textAnchor="end" fill="var(--w40)" fontSize="11" fontFamily="var(--font-ui)">{v} km/h</text>
                           </g>
                         ))}
                         {xTicks.map((v,i)=>(
-                          <text key={i} x={xOf(v)} y={H-padB+18} textAnchor="middle" fill="var(--w45)" fontSize="10" fontFamily="var(--font-ui)">{Math.round(v*100)}%</text>
+                          <text key={i} x={xOf(v)} y={H-padB+18} textAnchor="middle" fill="var(--w45)" fontSize="11" fontFamily="var(--font-ui)">{Math.round(v*100)}%</text>
                         ))}
                         {hoverPct!==null&&(
                           <line x1={xOf(hoverPct)} x2={xOf(hoverPct)} y1={padT} y2={padT+plotH} stroke="var(--w25)" strokeWidth={1} strokeDasharray="3 3" pointerEvents="none"/>
@@ -4840,7 +4974,7 @@ const SpeedTracePanel=memo(function SpeedTracePanel({allDrivers}){
                         const placeRight=leftPct<55;
                         return(
                           <div style={{position:"absolute",top:6,[placeRight?"left":"right"]:`${placeRight?leftPct+1.5:100-leftPct+1.5}%`,background:"var(--panel-2)",border:"1px solid var(--rule)",borderRadius:2,padding:"10px 12px",pointerEvents:"none",minWidth:180,boxShadow:"0 6px 18px -4px rgba(0,0,0,0.35)"}}>
-                            <div style={{fontSize:9,textTransform:"uppercase",letterSpacing:1.5,color:"var(--w40)",fontWeight:600,marginBottom:8,fontVariantNumeric:"tabular-nums",fontFamily:"var(--font-data)"}}>{Math.round(hoverPct*100)}% of lap</div>
+                            <div style={{fontSize:11,textTransform:"uppercase",letterSpacing:1.5,color:"var(--w40)",fontWeight:600,marginBottom:8,fontVariantNumeric:"tabular-nums",fontFamily:"var(--font-data)"}}>{Math.round(hoverPct*100)}% of lap</div>
                             {rows.map(r=>(
                               <div key={r.acronym} style={{display:"flex",alignItems:"center",gap:8,marginBottom:4,fontSize:11}}>
                                 <div style={{width:3,height:11,background:inkify(r.teamColour)||"var(--fg)",borderRadius:1}}/>

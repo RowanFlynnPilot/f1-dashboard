@@ -10,7 +10,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { buildSeasonStats } from "../src/data.js";
+import { buildSeasonStats, driverCarModel, forecastRecord, transformData, undercuts } from "../src/data.js";
 
 const read = p => JSON.parse(fs.readFileSync(p, "utf8"));
 
@@ -27,7 +27,15 @@ export function loadMeetingsByRound(dir = "public/openf1/meetings") {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const data = read("public/data.json");
   const meetings = loadMeetingsByRound();
-  const stats = { ...buildSeasonStats(data, meetings), builtAt: new Date().toISOString() };
+  const { DS, sched, races } = transformData(data);
+  const tries = Object.values(meetings).flatMap(m => undercuts(m.sessions?.find(s => s.sessionName === "Race" && s.drivers)));
+  const stats = {
+    ...buildSeasonStats(data, meetings),
+    model: driverCarModel(data.races),
+    forecast: forecastRecord({ DS, sched, races }),
+    undercuts: { tries: tries.length, worked: tries.filter(u => u.worked).length },
+    builtAt: new Date().toISOString(),
+  };
   const file = "public/season-stats.json";
   fs.writeFileSync(file + ".tmp", JSON.stringify(stats));
   fs.renameSync(file + ".tmp", file);

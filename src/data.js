@@ -453,7 +453,7 @@ export function transformData(raw) {
   }
   const progression={labels:progressionLabels,raceNames:progressionRaceNames,series:progressionSeries,standings:progressionStandings};
 
-  return { season: raw.season, DS, CS, races: allRaces, pits, pitsByRace, sched, qualifying, h2h, completedRounds, totalRounds, fetchedAt, pitRaceName, leader, lastWinner, fastestLap, narrative, progression };
+  return { season: raw.season, DS, CS, races: allRaces, pits, pitsByRace, sched, qualifying, h2h, completedRounds, totalRounds, fetchedAt, pitRaceName, leader, lastWinner, fastestLap, narrative, progression, archivedSeasons: raw.archivedSeasons || [] };
 }
 
 // Calendar days between today and the race's start, both in the viewer's time
@@ -667,6 +667,18 @@ export function remainingEvents(sched, sprintsRun, races = null) {
 // simulated session) but are out of this contest — the champion, once the
 // title is settled, leaving the fight for second. `CS` adds the constructors'
 // outlook from the same simulated run-ins (team = each driver's current team).
+// One simulated result: a finish drawn from the driver's own season plus a little
+// noise. 100+ is a retirement; a driver with no history lands in the back half.
+// PRIOR_RACES imaginary results, anywhere in the field, stand in for how little a
+// few races say: without them one win made round 1's leader a 100% champion.
+// 1.5 is the middle of the flat minimum in points-finish forecast error on 2026.
+const PRIOR_RACES = 1.5;
+function drawFinish(h, rand) {
+  const n = h?.length || 0;
+  const draw = !n ? 12 + rand() * 8 : rand() * (n + PRIOR_RACES) < PRIOR_RACES ? 1 + rand() * 20 : h[Math.floor(rand() * n)];
+  return draw == null ? 100 + rand() : draw + (rand() - 0.5) * 3;
+}
+
 export function titleOutlook({ DS, sched, races, sprints, sims = 4000, seed = 2026, exclude = [], CS = null }) {
   const events = remainingEvents(sched, sprints, races);
   const maxLeft = events.reduce((s, e) => s + e.max, 0);
@@ -698,9 +710,7 @@ export function titleOutlook({ DS, sched, races, sprints, sims = 4000, seed = 20
     for (const e of events) {
       const table = e.kind === "sprint" ? SPRINT_POINTS : RACE_POINTS;
       const order = racers.map(d => {
-        const h = hist[d.did] || hist[last(d)] || [];
-        const draw = h.length ? h[Math.floor(rand() * h.length)] : 12 + rand() * 8;
-        return { n: d.n, t: d.t, score: draw == null ? 100 + rand() : draw + (rand() - 0.5) * 3 };
+        return { n: d.n, t: d.t, score: drawFinish(hist[d.did] || hist[last(d)], rand) };
       }).sort((a, b) => a.score - b.score);
       order.forEach((o, i) => {
         if (o.score >= 100 || i >= table.length) return;
@@ -868,17 +878,22 @@ export function ageOn(dob, date) {
   return { years, days };
 }
 
-// The record before 2026: Sebastian Vettel, champion at 23 years 134 days
-// (2010 Abu Dhabi GP). Compared, not computed — Jolpica would need every
+// Successive holders of the youngest-champion record: Vettel at the 2010 Abu
+// Dhabi GP, Antonelli at the 2026 Mexico City GP. Listed, not computed — Jolpica would need every
 // season's final standings and every champion's birth date.
-export const YOUNGEST_CHAMPION_BEFORE_2026 = { name: "Sebastian Vettel", season: 2010, years: 23, days: 134 };
+export const YOUNGEST_CHAMPIONS = [
+  { name: "Sebastian Vettel", season: 2010, years: 23, days: 134 },
+  { name: "Andrea Kimi Antonelli", season: 2026, years: 20, days: 68 },
+];
+// The record a given season's champion had to beat
+export const youngestBefore = season => YOUNGEST_CHAMPIONS.filter(r => r.season < season).at(-1);
 
 // The champion's age on the day the title was decided, and whether that beats the record
 export function championAge(champion, clinch, races) {
   const date = (races || []).find(r => !r.sprint && parseInt(r.r) === clinch?.round)?.dt;
   const age = ageOn(champion?.dob, date);
   if (!age) return null;
-  const rec = YOUNGEST_CHAMPION_BEFORE_2026;
+  const rec = youngestBefore(+date.slice(0, 4));
   return { ...age, label: `${age.years} years ${age.days} days`, youngest: age.years < rec.years || (age.years === rec.years && age.days < rec.days) };
 }
 
@@ -952,4 +967,130 @@ export function raceClock(drivers) {
     });
     return [d.number, { cumArr, total: cumArr.at(-1)?.cum || 0 }];
   }));
+}
+
+// ── Driver and car ───────────────────────────────────────────────────────────
+// A rank-ordered logit over each Grand Prix's classified finishers (the model of
+// van Kesteren & Bergkamp, arXiv 2203.08489, fitted by penalised maximum
+// likelihood instead of a full Bayesian fit): a car's chance of finishing ahead
+// is its driver's strength plus its team's. The penalties pull both towards the
+// average; 8 and 2 are at the flat top of leave-one-race-out cross-validation
+// on 2026. Under one season they can't be told apart sharply — team-mates share
+// a car, so what both do well is credited to the car.
+export function fitDriverCar(races, { driverPenalty = 8, carPenalty = 2, iterations = 250 } = {}) {
+  const drivers = {}, cars = {};
+  for (const r of races) for (const x of r) { drivers[x.d] = 0; cars[x.t] = 0; }
+  for (let it = 0; it < iterations; it++) {
+    const gd = {}, hd = {}, gc = {}, hc = {};
+    for (const k in drivers) { gd[k] = -driverPenalty * drivers[k]; hd[k] = driverPenalty; }
+    for (const k in cars) { gc[k] = -carPenalty * cars[k]; hc[k] = carPenalty; }
+    for (const r of races) {
+      const e = r.map(x => Math.exp(drivers[x.d] + cars[x.t]));
+      let tail = e.reduce((s, v) => s + v, 0), cum = 0;
+      for (let i = 0; i < r.length; i++) {
+        cum += 1 / tail;
+        const w = e[i] * cum, { d, t } = r[i];
+        gd[d] += 1 - w; hd[d] += w; gc[t] += 1 - w; hc[t] += w;
+        tail -= e[i];
+        if (tail < 1e-9) break;
+      }
+    }
+    for (const k in drivers) drivers[k] += 0.5 * gd[k] / hd[k];
+    for (const k in cars) cars[k] += 0.5 * gc[k] / hc[k];
+  }
+  return { drivers, cars };
+}
+
+// The fit with an 80% range for each driver and team, from refitting on
+// resampled races. `edge` is the chance of beating an average driver in the same
+// car (or, for a car, an average car with equal drivers) in one race.
+export function driverCarModel(rawRaces, { resamples = 80, minStarts = 5, seed = 2026 } = {}) {
+  const races = (rawRaces || []).map(r => r.results.filter(x => !x.out).map(x => ({ d: x.did, t: x.team }))).filter(r => r.length > 1);
+  if (races.length < 6) return null;
+  const starts = {}, team = {}, name = {};
+  for (const r of rawRaces) for (const x of r.results) { starts[x.did] = (starts[x.did] || 0) + 1; team[x.did] = x.team; name[x.did] = x.driver; }
+  const fit = fitDriverCar(races), rand = rng(seed), draws = { drivers: {}, cars: {} };
+  for (let b = 0; b < resamples; b++) {
+    const f = fitDriverCar(races.map(() => races[Math.floor(rand() * races.length)]), { iterations: 120 });
+    for (const kind of ["drivers", "cars"]) for (const k in f[kind]) (draws[kind][k] ??= []).push(f[kind][k]);
+  }
+  const edge = v => Math.round(1000 / (1 + Math.exp(-v))) / 10;
+  const rows = kind => Object.keys(fit[kind]).map(k => ({ key: k, edge: edge(fit[kind][k]), lo: edge(quantile(draws[kind][k] || [0], 0.1)), hi: edge(quantile(draws[kind][k] || [0], 0.9)) })).sort((a, b) => b.edge - a.edge);
+  return {
+    races: races.length,
+    drivers: rows("drivers").filter(r => starts[r.key] >= minStarts).map(({ key, ...r }) => ({ did: key, name: name[key], team: team[key], ...r })),
+    cars: rows("cars").map(({ key, ...r }) => ({ team: key, ...r })),
+  };
+}
+
+// ── Checking the forecasts ───────────────────────────────────────────────────
+// Reruns the title simulation as it stood after every round, using only results
+// up to then, and scores the same simulator on a question asked often enough to
+// test: who finishes the next Grand Prix in the points. `bins` compares what it
+// said with what happened. Takes transformData output.
+export function forecastRecord({ DS, sched, races, sims = 1500, from = 5 }) {
+  const gps = (races || []).filter(r => !r.sprint).sort((a, b) => a.r - b.r);
+  if (gps.length < 3) return null;
+  const upTo = r => races.filter(x => parseInt(x.r) <= r);
+  const odds = {}, rounds = [], calls = [];
+  for (const gp of gps) {
+    const past = upTo(gp.r), pts = {};
+    for (const x of past) for (const row of x.full) pts[row.did] = (pts[row.did] || 0) + (row.pts || 0);
+    const field = DS.map(d => ({ ...d, pts: pts[d.did] || 0 })).sort((a, b) => b.pts - a.pts);
+    const o = titleOutlook({ DS: field, sched: sched.map(s => ({ ...s, st: s.r <= gp.r ? "done" : "upcoming" })), races: past, sprints: past.filter(x => x.sprint), sims });
+    rounds.push(gp.r);
+    for (const d of o.drivers) (odds[d.n] ??= []).push(Math.round(d.prob * 1000) / 10);
+    const next = gps.find(x => x.r > gp.r);
+    if (next && gp.r >= from) {
+      const chance = pointsChance(next.full.map(x => x.did), past, 1000, gp.r);
+      for (const row of next.full) calls.push({ p: chance[row.did], hit: typeof row.p === "number" && row.p <= 10 });
+    }
+  }
+  const bins = [0, 0.2, 0.4, 0.6, 0.8].map(lo => {
+    const c = calls.filter(x => x.p >= lo && (x.p < lo + 0.2 || lo === 0.8));
+    return { lo: lo * 100, hi: lo * 100 + 20, n: c.length, said: c.length ? Math.round(mean(c.map(x => x.p)) * 100) : null, happened: c.length ? Math.round((c.filter(x => x.hit).length / c.length) * 100) : null };
+  });
+  const base = calls.filter(x => x.hit).length / (calls.length || 1);
+  return {
+    rounds, from,
+    drivers: DS.filter(d => Math.max(0, ...(odds[d.n] || [])) >= 2).map(d => ({ n: d.n, t: d.t, odds: odds[d.n] })),
+    points: calls.length ? { calls: calls.length, brier: +mean(calls.map(x => (x.p - x.hit) ** 2)).toFixed(3), baseline: +(base * (1 - base)).toFixed(3), bins } : null,
+  };
+}
+
+// Chance of a top-ten finish next time out, by the title simulation's own draw
+function pointsChance(dids, past, sims, seed) {
+  const hist = {}, hit = Object.fromEntries(dids.map(d => [d, 0])), rand = rng(seed);
+  for (const r of past) for (const row of r.full) (hist[row.did] ??= []).push(typeof row.p === "number" ? row.p : null);
+  for (let s = 0; s < sims; s++) {
+    dids.map(d => ({ d, score: drawFinish(hist[d], rand) })).sort((a, b) => a.score - b.score).forEach((o, i) => { if (i < 10 && o.score < 100) hit[o.d]++; });
+  }
+  return Object.fromEntries(dids.map(d => [d, hit[d] / sims]));
+}
+
+// ── Undercuts ────────────────────────────────────────────────────────────────
+// A car within `maxGap` seconds behind another that pits one to three laps
+// before it, under green throughout. It worked if the car behind is ahead two
+// laps after the other's stop. Gaps come from raceClock.
+export function undercuts(session, { maxGap = 3, window = 3 } = {}) {
+  const clock = raceClock(session?.drivers), neutral = neutralLaps(session), out = [];
+  const at = (n, l) => clock[n]?.cumArr.find(x => x.l === l)?.cum;
+  const stops = Object.fromEntries((session?.drivers || []).map(d => [d.number, (d.lapTimes || []).filter(l => l.pit && l.l > 2).map(l => l.l - 1)]));
+  for (const a of session?.drivers || []) for (const lapA of stops[a.number]) {
+    let best = null;
+    for (const b of session.drivers) {
+      if (a === b) continue;
+      const lapB = stops[b.number].find(l => l > lapA && l <= lapA + window);
+      const ta = at(a.number, lapA - 1), tb = at(b.number, lapA - 1);
+      if (!lapB || ta == null || tb == null || ta - tb <= 0 || ta - tb > maxGap) continue;
+      if (!best || ta - tb < best.before) best = { b, lapB, before: ta - tb };
+    }
+    if (!best) continue;
+    const { b, lapB, before } = best, fa = at(a.number, lapB + 2), fb = at(b.number, lapB + 2);
+    if (fa == null || fb == null) continue;
+    let green = true;
+    for (let l = lapA; l <= lapB + 2; l++) if (neutral.has(l)) green = false;
+    if (green) out.push({ by: a.number, on: b.number, lapBy: lapA, lapOn: lapB, before: +before.toFixed(1), after: +(fb - fa).toFixed(1), worked: fa < fb });
+  }
+  return out.sort((x, y) => x.lapBy - y.lapBy);
 }

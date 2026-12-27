@@ -2,6 +2,8 @@
 //   npm test
 import test from "node:test";
 import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import assert from "node:assert/strict";
 import { parsePitSeconds, raceEnded, weekendActive, getCountryCode, outLabel, currentTeamId, mapResult, constructorBreakdowns, currentLineups } from "../scripts/fetch-f1-data.mjs";
 
@@ -251,12 +253,13 @@ test("compactRaceExtras keeps stationary time, raw swaps and a weather row per r
 
 import { injectPrerender } from "../scripts/prerender.mjs";
 test("injectPrerender swaps the shell for the render and keeps it for deep links", () => {
-  const html = `<html><head><noscript>fonts</noscript></head><body>\n<div id="root"><!--shell--><div class="bench">Opening…</div><!--/shell--></div>\n<noscript>needs JS</noscript></body></html>`;
+  const html = `<html><head><noscript>fonts</noscript><link rel="preload" href="/data.json" as="fetch" crossorigin /></head><body>\n<div id="root"><!--shell--><div class="bench">Opening…</div><!--/shell--></div>\n<noscript>needs JS</noscript><script type="module" crossorigin src="/assets/a.js"></script></body></html>`;
   const out = injectPrerender(html, `<div class="sheet">Lap chart $1 $& price</div>`, 123);
   assert.match(out, /<div id="root" data-prerendered="overview" data-render-at="123"><div class="sheet">Lap chart \$1 \$& price<\/div><\/div>/, "rendered HTML in place, $ patterns left alone");
   assert.match(out, /<\/div><template id="loading-shell"><div class="bench">Opening…<\/div><\/template><script>/, "shell kept in a template, guard right after it");
   assert.ok(out.indexOf('id="loading-shell"') < out.indexOf("location.hash"), "template exists before the guard runs");
   assert.ok(!out.includes("<!--shell-->"));
+  assert.ok(!/<script type="module"|<link rel="preload"/.test(out) && out.includes('e.src="/assets/a.js"') && out.includes('e.href="/data.json"'), "bundle and data wait for the first paint");
   assert.throws(() => injectPrerender("<div id=\"root\"></div>", "x", 1), /markers/);
 });
 
@@ -365,4 +368,29 @@ test("qualityChecks reports a finished race with no classification", () => {
   const data = { season: 2026, drivers: [], constructors: [], races: [], sprints: [], schedule: [{ round: 22, name: "Qatar Grand Prix", date: "2026-11-29", time: "16:00:00Z" }] };
   assert.deepEqual(qualityChecks({ data, now: Date.parse("2026-11-30T00:00:00Z") }), [], "not within a day");
   assert.deepEqual(qualityChecks({ data, now: Date.parse("2026-12-26T00:00:00Z") }).map(f => f.check), ["results"]);
+});
+
+test("archiveSeason keeps a finished season once, before the next one overwrites it", async () => {
+  const { archiveSeason, archivedSeasons } = await import("../scripts/archive-season.mjs");
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "f1-archive-"));
+  const put = (f, v) => { fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true }); fs.writeFileSync(path.join(root, f), JSON.stringify(v)); };
+  put("data.json", { season: 2026, drivers: [{ name: "Kimi", team: "Mercedes" }], constructors: [{ team: "Mercedes" }] });
+  put("openf1/meetings/1.json", { round: 1 });
+  assert.equal(archiveSeason({ root, next: 2026 }), null, "the current season stays put");
+  assert.equal(archiveSeason({ root, next: 2027 }), 2026);
+  assert.ok(fs.existsSync(path.join(root, "archive/2026/openf1/meetings/1.json")));
+  put("data.json", { season: 2026, drivers: [] });
+  assert.equal(archiveSeason({ root, next: 2027 }), null, "an archive is never overwritten");
+  assert.deepEqual(archivedSeasons(root), [{ season: 2026, champion: "Kimi", team: "Mercedes", constructors: "Mercedes" }]);
+  fs.rmSync(root, { recursive: true });
+});
+
+test("pitLaneAsZero: Jolpica writes some pit-lane starts as a slot past the last car", async () => {
+  const { pitLaneAsZero } = await import("../scripts/fetch-f1-data.mjs");
+  assert.deepEqual(pitLaneAsZero([{ grid: 1 }, { grid: 0 }, { grid: 4 }]).map(r => r.grid), [1, 0, 0]);
+});
+
+test("qualityChecks names a new calendar's circuits with no outline or country", () => {
+  const f = qualityChecks({ data: { schedule: [{ round: 1, name: "Bahrain Grand Prix", country: "BH" }, { round: 2, name: "Madrid Grand Prix" }] }, tracks: { "Madrid Grand Prix": {} } }).filter(x => x.check === "calendar" || x.id === "calendar" || JSON.stringify(x).includes("calendar"));
+  assert.equal(f.length, 2);
 });

@@ -66,3 +66,17 @@ for (const [slug, label] of SHEETS) {
     expect(problems).toEqual([]);
   });
 }
+
+test("the season models draw, and no chart is stretched", async ({ page }) => {
+  for (const [slug, heading] of [["standings", "How the Odds Moved"], ["h2h", "Driver or Car?"], ["telemetry", "Undercuts"]]) {
+    await page.goto(`./#tab=${slug}`);
+    await expect(page.getByText(heading, { exact: true })).toBeVisible();
+    expect(await page.locator('#sheet svg[preserveAspectRatio="none"]').count(), slug).toBe(0);
+  }
+});
+
+test("a season with no archive opens the current one", async ({ page }) => {
+  await page.goto("./?season=1999#tab=standings");
+  await expect(page).toHaveURL(/f1-dashboard\/#tab=standings$/);
+  await expect(page.getByText("Points Progression", { exact: true })).toBeVisible();
+});

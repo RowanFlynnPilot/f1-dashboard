@@ -70,7 +70,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     console.log(`::warning title=Quote gaps::${msg}`);
   }
   // Data quality: warnings, never a failed run (scripts/data-quality.mjs)
-  const findings = qualityChecks({ data, quotes, meetingsByRound: loadMeetingsByRound() });
+  const findings = qualityChecks({ data, quotes, meetingsByRound: loadMeetingsByRound(), tracks: read("public/tracks.json") });
   out("");
   out(`#### Data quality · ${findings.length ? `${findings.length} finding${findings.length > 1 ? "s" : ""}` : "all checks pass"}`);
   for (const f of findings) out(`- **${f.check}** · ${f.detail}`);

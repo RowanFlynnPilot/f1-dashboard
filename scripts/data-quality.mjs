@@ -15,7 +15,7 @@ import { RACE_CONTROL_VERSION, RACE_EXTRAS_VERSION } from "./fetch-openf1-data.m
 const NEUTRAL_SHARE_MAX = 0.4; // a race neutralised for more than this is likely a parsing slip
 const PASSES_KEPT_MIN = 0.05; // under 5% of OpenF1's swaps surviving as passes is suspect
 
-export function qualityChecks({ data, quotes, meetingsByRound = {}, now = Date.now() }) {
+export function qualityChecks({ data, quotes, meetingsByRound = {}, tracks = null, now = Date.now() }) {
   const out = [];
   const warn = (check, detail) => out.push({ check, detail });
   if (!data) return [{ check: "data", detail: "data.json unreadable" }];
@@ -26,6 +26,12 @@ export function qualityChecks({ data, quotes, meetingsByRound = {}, now = Date.n
     const ended = new Date(`${s.date}T${s.time || "12:00:00Z"}`).getTime() + 3 * 3600e3;
     if (now - ended > 24 * 3600e3 && !(data.races || []).some(r => r.round === s.round))
       warn("results", `R${s.round} ${s.name.replace(" Grand Prix", "")}: finished ${s.date}, no classification`);
+  }
+
+  // A new calendar's circuits: outline (npm run fetch-tracks) and country code
+  for (const s of data.schedule || []) {
+    if (tracks && !tracks[s.name]) warn("calendar", `R${s.round} ${s.name}: no track outline (add it to fetch-tracks.mjs)`);
+    if (tracks && !s.country) warn("calendar", `R${s.round} ${s.name}: no country code (CIRCUIT_COUNTRIES in fetch-f1-data.mjs)`);
   }
 
   // 1. Standings totals = summed result points (drivers and constructors)
