@@ -362,6 +362,8 @@ test("alertAction: opens after two failures in a row, once, and closes on recove
   assert.equal(alertAction({ failed: true, previousFailed: true, openIssue: { number: 1 } }), "none");
   assert.equal(alertAction({ failed: false, previousFailed: true, openIssue: { number: 1 } }), "close");
   assert.equal(alertAction({ failed: false, previousFailed: true }), "none");
+  assert.equal(alertAction({ failed: true, cancelled: true, previousFailed: true, openIssue: null }), "none", "a cancelled run is not a failure");
+  assert.equal(alertAction({ failed: false, cancelled: true, previousFailed: true, openIssue: { number: 1 } }), "none", "nor a recovery");
 });
 
 test("qualityChecks reports a finished race with no classification", () => {

@@ -32,7 +32,9 @@ for attempt in 1 2 3; do
   if [ "$has_openf1" = 1 ]; then rm -rf public/openf1; fi
   tar -xf "$snap/data.tar"
   node scripts/merge-video-ids.mjs "$IDS" "$snap/video-ids.json" "$IDS"
-  git add -A -- "${DATA[@]}" "$IDS"
+  # only what exists: git add stops at a missing path (no public/archive before the
+  # first season change)
+  git add -A -- "${present[@]}" "$IDS"
   if git diff --cached --quiet; then
     echo "No data changes to commit"
     exit 0

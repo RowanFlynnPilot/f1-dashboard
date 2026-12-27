@@ -13,8 +13,10 @@ import { pathToFileURL } from "node:url";
 
 export const ALERT_TITLE = "Data pipeline is failing: the site is out of date";
 
-// What to do, given this run, the run before it and any open alert
-export function alertAction({ failed, previousFailed, openIssue }) {
+// What to do, given this run, the run before it and any open alert. A cancelled
+// run says nothing either way.
+export function alertAction({ failed, cancelled = false, previousFailed, openIssue }) {
+  if (cancelled) return "none";
   if (failed) return openIssue ? "none" : previousFailed ? "open" : "none";
   return openIssue ? "close" : "none";
 }
@@ -29,11 +31,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const runs = JSON.parse(gh("run", "list", "--workflow", "deploy.yml", "--branch", "main", "--status", "completed", "--limit", "10", "--json", "conclusion,databaseId"));
   const before = runs.find(r => String(r.databaseId) !== env.GITHUB_RUN_ID && (r.conclusion === "success" || r.conclusion === "failure"));
   const open = JSON.parse(gh("issue", "list", "--state", "open", "--search", `"${ALERT_TITLE}" in:title`, "--json", "number,title")).find(i => i.title === ALERT_TITLE);
-  const action = alertAction({ failed, previousFailed: before?.conclusion === "failure", openIssue: open });
+  const action = alertAction({ failed, cancelled: env.JOB_STATUS === "cancelled", previousFailed: before?.conclusion === "failure", openIssue: open });
   const url = `${env.GITHUB_SERVER_URL}/${env.GITHUB_REPOSITORY}/actions/runs/${env.GITHUB_RUN_ID}`;
   if (action === "open") {
     gh("issue", "create", "--title", ALERT_TITLE, "--body",
-      `Two runs in a row have failed. ${down.length ? `Failing source: **${down.join(", ")}**. The site still deploys, with that source's last good data.` : "The build itself failed, so the last good deploy is still live."}\n\nLatest run: ${url}\n\nThis issue closes itself when a run succeeds.`);
+      `Two runs in a row have failed. ${down.length ? `Failing source: **${down.join(", ")}**. The site still deploys, with that source's last good data.` : "No data source failed, so it is the build, the deploy or saving the data: the run says which."}\n\nLatest run: ${url}\n\nThis issue closes itself when a run succeeds.`);
   } else if (action === "close") {
     gh("issue", "close", String(open.number), "--comment", `Recovered: ${url}`);
   }
