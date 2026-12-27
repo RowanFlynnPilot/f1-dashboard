@@ -112,6 +112,10 @@ input[type=range]{accent-color:var(--red)}
 .tally dt{font-family:var(--font-head);font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
 .tally dd{margin:0;font-size:13px;color:var(--ink-3)}
 .tally b{display:inline-block;min-width:52px;font-family:var(--font-data);font-size:15px;color:var(--ink)}
+/* a sheet fills the screen while its data loads, so the footer doesn't jump down */
+#sheet>.sheet{min-height:100vh}
+/* holds the odds panel's place until season-stats.json lands */
+.odds-wait{min-height:370px}
 .edge-row{display:grid;grid-template-columns:96px 1fr 40px;gap:10px;align-items:center}
 .stamp .fresh{display:inline-flex;align-items:center;gap:7px}
 .stamp .fresh i{width:9px;height:9px;border-radius:50%;background:var(--green);display:inline-block}
@@ -303,6 +307,7 @@ td{font-family:var(--font-ui)}
   .stamp{text-align:left;white-space:normal}
   .seasons{justify-content:flex-start}
   .title-row{grid-template-columns:1fr;gap:2px}
+  .odds-wait{min-height:660px}
   .tab-wrap{padding:0 14px;margin-top:14px}
   .tab-wrap.fade-r::after{right:14px}
   .tb{padding:8px 12px 7px;font-size:12.5px;flex:0 0 auto}

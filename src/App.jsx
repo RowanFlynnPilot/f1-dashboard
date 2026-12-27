@@ -386,15 +386,17 @@ function splitTrackIntoSectors(track){
 
 // Loading / failed / empty panel for the lazily loaded sheets. Visitors never
 // see developer instructions — a failure offers Retry.
+// A <section>, not a <div>: React would otherwise turn this element into the loaded
+// sheet's first <div>, which the browser counts as the content jumping
 function SheetStatus({title,detail,onRetry,children}){
   return(
-    <div className="fu" role={onRetry?"alert":"status"} style={{textAlign:"center",padding:"48px 16px",color:"var(--ink-3)"}}>
+    <section className="fu" role={onRetry?"alert":"status"} style={{textAlign:"center",padding:"48px 16px",color:"var(--ink-3)"}}>
       <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" style={{display:"block",margin:"0 auto 12px"}}><circle cx="20" cy="22" r="14" fill="none" stroke="var(--ink-3)" strokeWidth="2"/><path d="M20 12v10l6 4" fill="none" stroke="var(--ink-3)" strokeWidth="2" strokeLinecap="round"/><path d="M16 5h8M20 5v3" stroke="var(--ink-3)" strokeWidth="2" strokeLinecap="round"/></svg>
       <div style={{fontSize:16,fontWeight:600,marginBottom:4,color:"var(--fg)"}}>{title}</div>
       {detail&&<div style={{fontSize:13}}>{detail}</div>}
       {onRetry&&<button onClick={onRetry} className="head" style={{marginTop:14,padding:"7px 16px",borderRadius:2,border:"1px solid var(--rule)",background:"var(--panel)",color:"var(--fg)",fontSize:13,fontWeight:700,cursor:"pointer"}}>Retry</button>}
       {children}
-    </div>
+    </section>
   );
 }
 function SC({label,value,sub,accent,icon}){return (<div style={{background:"var(--w03)",border:"1px solid var(--w06)",borderRadius:2,padding:"14px 16px",flex:1,minWidth:130}}><div className="sc-label" style={{fontSize:11,textTransform:"uppercase",letterSpacing:1.5,color:"var(--w40)",marginBottom:8,fontFamily:"var(--font-ui)"}}>{label}</div><div style={{display:"flex",alignItems:"center",gap:8}}>{icon}{" "}<span style={{fontSize:22,fontWeight:700,color:accent||"var(--fg)",lineHeight:1,fontFamily:"var(--font-ui)"}}>{value}</span></div>{sub&&<div style={{fontSize:11,color:"var(--w50)",marginTop:6,fontFamily:"var(--font-ui)"}}>{sub}</div>}</div>);}
@@ -686,7 +688,7 @@ export default function F1Dashboard({initialRaw=null,renderAt=null}){
   const[h2hMetric,setH2hMetric]=useState("qual");
   const[selPitRace,setSelPitRace]=useState(initial.current.sel?.selPitRace??null); // round id; null = latest
   const[quotes,setQuotes]=useState(null);
-  const[seasonStats,setSeasonStats]=useState(null); // public/season-stats.json (scripts/build-season-stats.mjs)
+  const[seasonStats,setSeasonStats]=useState(undefined); // undefined = loading, null = unavailable; public/season-stats.json (scripts/build-season-stats.mjs)
   const[quotesSession,setQuotesSession]=useState("race");
   const[quoteDriver,setQuoteDriver]=useState(null); // null = all drivers
   const[quotesShowAll,setQuotesShowAll]=useState(false); // older rounds collapsed by default
@@ -767,7 +769,7 @@ export default function F1Dashboard({initialRaw=null,renderAt=null}){
         if(ARCHIVE){location.replace(location.pathname+location.hash);return;}
         console.error("Failed to load data:",e);setError(e.message);setLoading(false);});
     loadOpenf1Index();
-    fetch(DATA_BASE + "season-stats.json").then(r=>r.ok?r.json():null).catch(()=>null).then(st=>{if(st&&st.drivers)setSeasonStats(st);});
+    fetch(DATA_BASE + "season-stats.json").then(r=>r.ok?r.json():null).catch(()=>null).then(st=>setSeasonStats(st&&st.drivers?st:null));
     fetch(DATA_BASE + "driver-quotes.json").then(r=>r.ok?r.json():null).catch(()=>null).then(dq=>{if(dq&&dq.rounds)setQuotes(dq);});
     fetch(DATA_BASE + "tracks.json").then(r=>r.ok?r.json():null).catch(()=>null).then(tk=>{if(tk)setTracks(tk);});
   },[loadOpenf1Index,initialRaw]);
@@ -1168,6 +1170,7 @@ export default function F1Dashboard({initialRaw=null,renderAt=null}){
           <div className="fu" style={{display:"flex",flexDirection:"column",gap:24}}>
             {/* Title fight — maths, projection and what-if */}
             <TitleFight DS={DS} sched={sched} races={races} CS={CS} clinch={clinch} season={season} qualifying={qualifying} h2h={h2h}/>
+            {seasonStats===undefined&&<div className="odds-wait" style={PANEL} aria-hidden="true"/>}
             <OddsHistory forecast={seasonStats?.forecast} clinch={clinch}/>
             {/* Points Progression Chart */}
             {progression&&progression.labels.length>=3&&(()=>{
@@ -1523,7 +1526,7 @@ export default function F1Dashboard({initialRaw=null,renderAt=null}){
           // Full meeting payload still streaming in (lazy-loaded per meeting). The
           // picker stays up so a meeting that failed to load never traps the page.
           if(!curMtg.sessions.some(s=>s.drivers))return(
-            <div className="fu">
+            <div key="wait" className="fu">
               <label style={{display:"flex",alignItems:"center",gap:12,fontSize:11,textTransform:"uppercase",letterSpacing:1.5,color:"var(--ink-3)"}}>Meeting
                 <select aria-label="Meeting" value={String(curMtg.meetingKey)} onChange={e=>{const m=openf1.meetings.find(x=>String(x.meetingKey)===e.target.value);if(m){setSelMeeting(m.meetingKey);setSelSession(null);}}} style={{background:"var(--w04)",border:"1px solid var(--w10)",borderRadius:2,padding:"6px 12px",color:"var(--fg)",fontSize:12,fontFamily:"var(--font-ui)"}}>
                   {openf1.meetings.map(m=><option key={m.meetingKey} value={String(m.meetingKey)}>{meetingTrackName(m).replace(" Grand Prix","")}</option>)}
@@ -1819,7 +1822,7 @@ export default function F1Dashboard({initialRaw=null,renderAt=null}){
         }}/>}
 
         {/* ═══ HEAD TO HEAD ═══ */}
-        {tab==="Head to Head"&&<TabBody render={()=>(
+        {tab==="Head to Head"&&<TabBody render={()=>seasonStats===undefined?<SheetStatus title="Fetching the ratings …"/>:(
           <div className="fu" style={{display:"flex",flexDirection:"column",gap:24}}>
             <DriverRatings stats={seasonStats} DS={DS} headshots={headshots} season={season}/>
             <DriverCarPanel model={seasonStats?.model}/>
@@ -2894,7 +2897,7 @@ const TelemetryTab=memo(function TelemetryTab({undercutTotals,openf1,tracks,telM
           // Full meeting payload still streaming in (lazy-loaded per meeting). The
           // race picker stays up so a meeting that failed to load never traps the tab.
           if(!race.drivers)return(
-            <div className="fu">
+            <div key="wait" className="fu">
               <div role="group" aria-label="Race" style={{display:"flex",gap:4,flexWrap:"wrap"}}>
                 {raceMeetings.map(rm=>(
                   <button key={rm.meeting.meetingKey} onClick={()=>{setTelMeetingKey(rm.meeting.meetingKey);setTelSelected(new Set());}} aria-pressed={activeKey===rm.meeting.meetingKey} style={{cursor:"pointer",padding:"6px 12px",borderRadius:2,border:"1px solid var(--w08)",background:activeKey===rm.meeting.meetingKey?"var(--panel)":"transparent",color:"var(--fg)",fontSize:12,fontWeight:activeKey===rm.meeting.meetingKey?700:500}}>{meetingTrackName(rm.meeting).replace(" Grand Prix","")}</button>

@@ -63,6 +63,7 @@ for (const [slug, label] of SHEETS) {
     await expect(page.locator("#sheet")).not.toContainText("This tab hit an error");
     const width = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     expect(width, "no sideways page scroll").toBeLessThanOrEqual(1);
+    expect(await layoutShift(page), "late data mustn't push the sheet around").toBeLessThan(0.2);
     expect(problems).toEqual([]);
   });
 }
